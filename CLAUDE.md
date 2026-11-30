@@ -25,10 +25,5 @@ Narrow, domain-specific agents (single language/framework, e.g. `dotnet-cs-exper
 - `README.md` has the full agent catalog with descriptions; keep it in sync after adding/removing agents
 
 ## Skill definitions
-Skills live in `skills/<skill-name>/SKILL.md`, one directory per skill, no category grouping. Follow the Claude Code skill specification; a skill's supporting files (scripts, references) are not version-tracked, only `SKILL.md`
+Skills live in `skills/<skill-name>/SKILL.md`, one directory per skill, no category grouping. Follow the Claude Code skill specification
 No `color` field — that belongs to the agent spec, not the skill spec; do not carry it over when basing a new skill on an agent or another skill
-
-## Versioning
-On agent or skill definition update:
-- Regenerate `.file-versions`: `{ find agents -name "*.md" -type f; find skills -name "SKILL.md" -type f; } | sort | xargs sha256sum > .file-versions`
-- In `README.md`, bump the agent's or skill's version per the extent of the change, and sync the parenthesized hash next to it with the first 8 chars of the new hash
