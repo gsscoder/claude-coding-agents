@@ -44,6 +44,7 @@ It is preferable to **install them at the project level** to maintain tighter co
 - **rest-auditor** `[code-engineer]` - Scans a REST endpoint set (all, or a natural-language scope like changed files or the last commit) framework-agnostically; reports anomalies against the set's own convention and per-endpoint test coverage (underlying code, HTTP-level integration); read-only.
 - **bug-hunter** `[code-engineer]` - Searches the whole codebase, or a restricted blast radius and/or bug kind, for defects across functional, UI/UX, performance, security, compatibility, integration, data, regression, usability, and concurrency classes; read-only, never delegates.
 - **test-auditor** `[code-engineer]` - Audits existing test code for isolation, determinism, assertion strength, static mutation survival, boundary coverage, over-mocking, hallucinated APIs, data hygiene, secrets, disabled tests, and readability against the corpus's own convention; read-only, never flags defects in the production code under test.
+- **legacy-guard** - Detects legacy drift at three levels — idioms the declared language version supersedes, language/runtime/package versions behind current releases, EOL or unmaintained stacks — with every version claim checked against a live source; report-only by default, on explicit approval delegates the chosen work orders in upgrade order.
 
 ### Planning & Architecture
 - **solution-architect** - Evaluate different implementation approaches and recommend optimal solutions for technical problems.
