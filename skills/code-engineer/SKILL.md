@@ -2,8 +2,8 @@
 name: "code-engineer"
 description: |
   Engineering discipline for code in any language: naming, responsibilities, complexity, control
-  flow, state, errors, coupling, abstraction, testability, concurrency, performance, and change
-  hygiene. Governs the change at hand — not a review report, not a refactoring campaign
+  flow, state, errors, coupling, abstraction, testability, concurrency, performance, change
+  hygiene, and language-version idioms. Governs the change at hand — not a review report, not a refactoring campaign
   Load when about to write or modify source, or when judging code without changing it
 user-invocable: false
 model: inherit
@@ -25,7 +25,15 @@ Never satisfy a rule mechanically — extracting `helperA`/`helperB`, renaming t
 When a trigger fires and the code is correct as written, record that verdict in one line and move on
 Report which rules fired and their verdicts inside the caller's own output format; add no section of your own
 Report only what you ran, and name what you did not verify
-Consistency with the surrounding codebase outweighs any rule here. If a rule forces a change that makes the code worse, record why and skip it
+Consistency with the surrounding codebase outweighs any rule here, except syntax: follow its conventions, not idioms its language version has superseded. If a rule forces a change that makes the code worse, record why and skip it
+
+## Language and framework version
+Before writing, resolve the effective language and framework versions from build files: `LangVersion`/`TargetFramework` in `.csproj` or `Directory.Build.props`, `typescript` in `package.json` plus `target`/`lib` in `tsconfig.json`, `engines` in `package.json`, `requires-python` in `pyproject.toml`, `edition`/`rust-version` in `Cargo.toml`, the `go` directive in `go.mod`, `release` or toolchain in Maven/Gradle. An implicit default counts: `net6.0` compiles C# 10
+Write new and changed code with the idioms that version offers wherever they cut boilerplate or risk, or let the compiler prove a property the older form left to the reader
+Never use a language feature newer than the resolved version, nor an API the installed framework version lacks or deprecates
+Modernize untouched code only as a separate refactoring change, never as a side effect
+No build file states the version: infer the floor from existing code and state the assumed version in the report
+Reviewer mode: a pre-version idiom in the changed code is an advisory finding, never an error
 
 ## Naming
 Use English for all generated artifacts and symbols by default, unless explicitly instructed otherwise. Content in another language is allowed only in user-facing strings, messages, and labels when the application has a single localization
