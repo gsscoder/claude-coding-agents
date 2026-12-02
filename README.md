@@ -50,7 +50,7 @@ It is preferable to **install them at the project level** to maintain tighter co
 - **solution-architect** - Evaluate different implementation approaches and recommend optimal solutions for technical problems.
 - **design-reviewer** - Identify unnecessary complexity and over-engineered patterns in specific code components or architectural decisions.
 - **feature-planner** - Plan implementation changes for a submitted feature description; identify affected files, required changes, sequencing, and risks; can also review feature scope and codebase impact without planning implementation steps.
-- **task-planner** - Analyze project state and develop strategic roadmaps for future development.
+- **strategy-planner** - Analyze project state and develop strategic plans and roadmaps for future development; high-level by default, multi-step on request.
 - **task-completer** `[code-engineer]` - Systematically recover from failed tasks by learning from past attempts and identifying root causes.
 
 ### Development & Implementation
