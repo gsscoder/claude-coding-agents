@@ -91,38 +91,54 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 - **handoff** - `snap [focus]` writes the current conversation into an AI-targeted snapshot under `.ai/sessions/<branch>-<nnnn>.md` at the repo or workspace root (Git-ignored through `.ai/.gitignore`): current state, decisions with reasons, failed approaches, user preferences, next steps, and where the work lives; references existing artifacts instead of duplicating them, redacts sensitive information. `restore [branch]` loads the newest snapshot of the current or named branch and reports drift since it was taken. `clean` deletes snapshots older than 10 days, keeping the newest of each branch and at least 5 in total. Paths and numbering come from a bundled script (POSIX sh or PowerShell). User-invocable only.
 
 ## Installation
-The steps below cover agents only — `scopy` is wired to sync from `agents/`. Skills have no sync tooling yet: copy the `skills/<category>/<skill-name>/` directory manually into your project's or user's `.claude/skills/`
+Assets are deployed with [Coding Agent Deployer](https://github.com/gsscoder/coding-agent-deployer) (`cadep`). It scans this repo for agents and skills, so you do not need to know their paths; skills are copied as whole directories into `.claude/skills/`
 
-1. Install [scopy](https://github.com/gsscoder/super-copy):
+1. Install `cadep`. It needs `git` on your `PATH`. Prebuilt releases for Windows and Linux are on the [releases page](https://github.com/gsscoder/coding-agent-deployer/releases): download the one for your system and put it on your `PATH`. Or build it from source (needs a Rust toolchain; see its README):
 ```bash
-npm install -g @koder0x/scopy@next
+git clone https://github.com/gsscoder/coding-agent-deployer
+cd coding-agent-deployer
+cargo install --path .
 ```
 
 2. Register this repo as a source:
 ```bash
-scopy source add cc-agents https://github.com/gsscoder/claude-coding-agents/agents
+cadep repo add cc-agents gsscoder/claude-coding-agents
+cadep repo show cc-agents
 ```
 
-3. Register your destination:
+3. Deploy into a project; the project must already have a `.claude` folder. Patterns match the whole asset name, and they deploy both agents and skills. Always quote them:
 ```bash
-# Project-level
-scopy dest add my-project /path/to/your/project/.claude/agents
+# Everything
+cadep deploy cc-agents /path/to/your/project
 
-# User-level
-scopy dest add user-agents ~/.claude/agents
+# Specific agents
+cadep deploy cc-agents /path/to/your/project 'bug-hunter' 'test-*'
+
+# Specific skills
+cadep deploy cc-agents /path/to/your/project 'code-engineer' 'dotnet-preflight'
+
+# Mixed (one pattern copies the agent and the skill with that name)
+cadep deploy cc-agents /path/to/your/project 'task-builder' 'code-engineer' 'handoff'
 ```
 
-4. Sync the agents you want:
+4. Turn assets on or off per project, without deleting them:
 ```bash
-# All implement agents
-scopy sync cc-agents/agents/implement my-project --force
-
-# All testing & quality agents
-scopy sync cc-agents/implement my-project --force
-
-# Specific agent
-scopy sync cc-agents/agents/testing-quality/fact-checker.md my-project --force
+cd /path/to/your/project
+cadep list .
+cadep set-asset agent . off '*'
+cadep set-asset agent . on 'bug-hunter' 'test-*'
+cadep set-asset skill . off 'dotnet-*' 'react-preflight'
+cadep set-asset skill .          # interactive list
 ```
+
+5. Move the project to a newer version of this repo, or remove its assets:
+```bash
+cadep repo fetch cc-agents
+cadep update .
+cadep undeploy cc-agents .
+```
+
+Reload or restart Claude Code after each change (`/reload-plugins`). `cadep` does not support user-level targets: your home directory is refused, so deploy per project
 
 ## Usage
 Even if subagents may be automatically invoked by Claude Code based on your request and the task context, it is better to explicitly specify the subagent in the prompt:
