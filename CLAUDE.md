@@ -25,5 +25,5 @@ Narrow, domain-specific agents (single language/framework, e.g. `dotnet-cs-exper
 - `README.md` has the full agent catalog with descriptions; keep it in sync after adding/removing agents
 
 ## Skill definitions
-Skills live in `skills/<skill-name>/SKILL.md`, one directory per skill, no category grouping. Follow the Claude Code skill specification
+Skills live in `skills/<category>/<skill-name>/SKILL.md`, one directory per skill, using the same categories as agents plus `workflow` (non-code logistics, e.g. handoff, change reports); narrow language/framework skills go in `skills/<category>/specialists/`. Follow the Claude Code skill specification
 No `color` field — that belongs to the agent spec, not the skill spec; do not carry it over when basing a new skill on an agent or another skill
