@@ -73,15 +73,25 @@ It is preferable to **install them at the project level** to maintain tighter co
 - **dotnet-cs-expert** `[code-engineer]` - Statically verify a C#/.NET solution for defects that compile clean and evade standard analyzers — DI wiring gaps, async hygiene, resource leaks, config drift, cross-project dead code, unused NuGet/Paket dependencies, nullable erosion, AI-generation smells, EF Core migration alignment, and version-gated syntax advisories; read-only and report-only, recommends live-database checks rather than performing them.
 
 ## Available Skills
-- **change-report** - Reports at high level what a change set did — tracked working-tree changes, the current branch since its fork point, or one commit — as a table with one row per project (or per directory in a single-project repo) and test rows last; exact counts come from a bundled census script (POSIX sh or PowerShell, sharing one rules file), source files only; report only, never changes the repo.
+Skills are grouped by category in the repo only; Claude Code loads a skill only from `.claude/skills/<skill-name>/SKILL.md`, so copy the skill directory itself, not its category directory
+
+### Analysis
+- **dotnet-warning-audit** - Compiles a .NET solution or project and reports every build warning grouped by severity (critical/high/medium/low), with a suppression inventory and per-project totals; forces a full rebuild so incremental builds cannot hide warnings; report only, never fixes.
+
+### Implement
 - **code-engineer** - Language-agnostic engineering discipline for writing and changing code: naming, responsibilities, complexity, control flow, state, errors, coupling, abstraction, testability, concurrency, performance, change hygiene, and language-version idioms; Coder mode edits, Reviewer mode reports only, chosen by the caller's write access. Not user-invocable: preloaded by every agent tagged `[code-engineer]` above, and loadable by Claude itself when it writes or judges code.
 - **docs-maintainer** - Governs creating and updating documentation files (`.md`, `.mdx`, `.rst`, `.adoc`, `.txt`), keeping them true to the code; resolves the audience from an explicit request, then the existing doc's style, else human readers, and applies compact AI-targeted rules when the audience is AI; reports only issues found but not fixed. Not user-invocable: Claude loads it before writing or editing a doc file; not for code comments, docstrings, API specs, or agent and skill definitions.
+
+### Testing & Quality
 - **dotnet-preflight** - Verifies a .NET backend feature branch is safe to open a PR: solution builds cleanly, EF Core migrations are healthy against the local dev database, and the application starts without error; verification only, never fixes what it finds.
-- **dotnet-warning-audit** - Compiles a .NET solution or project and reports every build warning grouped by severity (critical/high/medium/low), with a suppression inventory and per-project totals; forces a full rebuild so incremental builds cannot hide warnings; report only, never fixes.
 - **react-preflight** - Verifies a React frontend feature branch is safe to open a PR: dependencies install from an undrifted lockfile, the app typechecks/lints/builds, the test suite is green and actually ran, and the dev server and production preview both start without error; verification only, never fixes what it finds.
 
+### Workflow
+- **change-report** - Reports at high level what a change set did — tracked working-tree changes, the current branch since its fork point, or one commit — as a table with one row per project (or per directory in a single-project repo) and test rows last; exact counts come from a bundled census script (POSIX sh or PowerShell, sharing one rules file), source files only; report only, never changes the repo.
+- **handoff** - `snap [focus]` writes the current conversation into an AI-targeted snapshot under `.ai/sessions/<branch>-<nnnn>.md` at the repo or workspace root (Git-ignored through `.ai/.gitignore`): current state, decisions with reasons, failed approaches, user preferences, next steps, and where the work lives; references existing artifacts instead of duplicating them, redacts sensitive information. `restore [branch]` loads the newest snapshot of the current or named branch and reports drift since it was taken. `clean` deletes snapshots older than 10 days, keeping the newest of each branch and at least 5 in total. Paths and numbering come from a bundled script (POSIX sh or PowerShell). User-invocable only.
+
 ## Installation
-The steps below cover agents only — `scopy` is wired to sync from `agents/`. Skills have no sync tooling yet: copy the `skills/<skill-name>/` directory manually into your project's or user's `.claude/skills/`
+The steps below cover agents only — `scopy` is wired to sync from `agents/`. Skills have no sync tooling yet: copy the `skills/<category>/<skill-name>/` directory manually into your project's or user's `.claude/skills/`
 
 1. Install [scopy](https://github.com/gsscoder/super-copy):
 ```bash
