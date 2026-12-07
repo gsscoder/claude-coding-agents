@@ -2,10 +2,10 @@
 name: "handoff"
 description: |
   Snapshots the current conversation into an AI-targeted handoff document under `.ai/sessions/`,
-  numbered per branch, restores the newest snapshot of a branch so a fresh session continues the work,
+  numbered per branch with an optional tag, restores the newest snapshot of a branch so a fresh session continues the work,
   or removes snapshots older than 10 days
   Not for change summaries (change-report) or in-session context compaction (/compact)
-argument-hint: "snap [focus] | restore [branch] | clean"
+argument-hint: "snap[:tag] [focus] | restore[:tag] [branch] | clean"
 allowed-tools: Bash PowerShell Read Write
 model: inherit
 disable-model-invocation: true
@@ -14,26 +14,28 @@ disable-model-invocation: true
 Save the state of the current conversation for a fresh session, load it back, or prune old snapshots. A snapshot carries what exists only in this conversation; everything already captured elsewhere is referenced, never copied
 
 Mode: `$ARGUMENTS`
-- `snap [focus]` — write a new snapshot; the optional focus is what the next session will work on
-- `restore [branch]` — load the newest snapshot of the current branch, or of the named branch
+- `snap[:tag] [focus]` — write a new snapshot; the optional focus is what the next session will work on
+- `restore[:tag] [branch]` — load the newest snapshot of the current branch, or of the named branch
+- `:tag` — optional, 1 to 32 letters or digits joined to the mode word; it separates parallel lines of work on one branch, such as sessions forked inside the coding agent
 - `clean` — delete old snapshots of every branch
 - anything else, or empty — the script rejects it in Step 1
 
 ## Methodology
 ### Step 1 — Path
-Run the handoff script from inside the project, passing the first word of `$ARGUMENTS` as the mode, then the branch for `restore` when given; pass nothing when `$ARGUMENTS` is empty, and never the focus:
+Run the handoff script from inside the project, passing the first word of `$ARGUMENTS` as the mode, tag included, then the branch for `restore` when given; pass nothing when `$ARGUMENTS` is empty, and never the focus:
 - Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/handoff.ps1" <mode> [branch]`
 - any other OS: `sh "${CLAUDE_SKILL_DIR}/scripts/handoff.sh" <mode> [branch]`
 
 What the script already decided, so you do not redo it:
 - root — the Git top-level directory, or the current directory outside Git
-- `snap` — creates `<root>/.ai/sessions/` and, inside Git, `<root>/.ai/.gitignore` holding `*` when absent, so Git ignores everything under `.ai/`; prints the absolute path of the next snapshot, `<branch>-<nnnn>.md`
-- `restore` — prints the absolute path of the highest-numbered snapshot of the branch
-- `clean` — deletes snapshots older than 10 days across all branches, oldest first, keeping the newest of each branch and never leaving fewer than 5; prints `removed <path>` per deleted file, then `kept <n>`
+- `snap` — creates `<root>/.ai/sessions/` and, inside Git, `<root>/.ai/.gitignore` holding `*` when absent, so Git ignores everything under `.ai/`; prints the absolute path of the next snapshot, `<branch>-<nnnn>[-<tag>].md`
+- `restore` — prints the absolute path of the highest-numbered snapshot of the branch with that tag, or with any tag or none when no tag is given
+- `clean` — deletes snapshots older than 10 days across all branches, oldest first, keeping the newest of each branch and tag pair and never leaving fewer than 5; prints `removed <path>` per deleted file, then `kept <n>`
 - `<branch>` — the named or current branch, or `nobranch` on a detached HEAD or outside Git, keeping only `A-Za-z0-9` (`feat/some-branch-23761` → `featsomebranch23761`), so `-` stays an unambiguous separator
-- `<nnnn>` — the highest number of that branch plus one, four digits from `0000`
+- `<nnnn>` — the highest number of that branch over every tag plus one, four digits from `0000`
+- `<tag>` — the tag lowercased, so `Auth` and `auth` are one tag on every OS
 
-For `snap` and `restore`, the output line not starting with `warning:` is the path. A `warning: <reason>` line — an existing `.ai/.gitignore` that leaves the snapshots visible to Git — goes in the reply. Exit code 2 prints `error: <reason>` on stderr: a missing or unknown mode, no snapshot for the branch, or `no free number left` once `9999` is taken — report it per the Output Format and stop. Never build or search the path yourself: a hand count is the failure this script exists to prevent
+For `snap` and `restore`, the output line not starting with `warning:` is the path. A `warning: <reason>` line — an existing `.ai/.gitignore` that leaves the snapshots visible to Git — goes in the reply. Exit code 2 prints `error: <reason>` on stderr: a missing or unknown mode, an invalid tag, no snapshot for the branch or tag, or `no free number left` once `9999` is taken — report it per the Output Format and stop. Never build or search the path yourself: a hand count is the failure this script exists to prevent
 
 ### Step 2 — Snap
 Read the location of the work: `git rev-parse --short HEAD`, the current branch, and `git status --short` for uncommitted files, paths only, never their diff. Outside Git, the root is the whole location
@@ -65,7 +67,7 @@ The snapshot targets an AI agent, not a human audience:
 
 ## Document Format
 ```
-# Handoff — <project> · <branch> · <nnnn>
+# Handoff — <project> · <branch> · <nnnn>[ · <tag>]
 Audience: AI agent, machine consumption; not written for human readers
 Repository: <absolute root>
 Branch: <branch> @ <short-sha> · <n> uncommitted files
@@ -98,13 +100,13 @@ Focus: <focus | whole conversation>
 After `snap`:
 ```
 Handoff saved — <absolute path>
-Next session: /handoff restore
+Next session: /handoff restore[:<tag>]
 [Warning — <reason from the script>]
 ```
 After `restore`:
 ```
 Handoff restored — <absolute path>
-Snapshot  <branch> @ <short-sha> · <focus | whole conversation>
+Snapshot  <branch> @ <short-sha>[ · <tag>] · <focus | whole conversation>
 Drift     <none | <n> commits since the snapshot · now on <branch> · uncommitted files differ: <paths>>
 Next steps
 1. <next step from the snapshot>
