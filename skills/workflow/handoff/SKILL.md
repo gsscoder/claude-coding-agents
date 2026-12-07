@@ -53,11 +53,13 @@ The script already deleted the files; report its output per the Output Format
 
 ## Writing Rules
 The snapshot targets an AI agent, not a human audience:
+- keep only the core of the conversation, the work toward the goal; drop side questions, tangents, and exchanges that changed nothing in the work, with or without a focus
 - describe the current state, not the history of the session — terse declarative statements, no narrative, no "as discussed above"
 - no bold, no blank lines — including directly after a heading — no trailing periods, no `---` separators
 - backticks only around literal code, identifiers, file paths, or commands
 - cover first what the next agent cannot recover from the repository: failed approaches and why they failed, user preferences and corrections, what was verified and how and what was not, decisions and the reason behind each
 - reference specs, plans, ADRs, issues, commits, and diffs by path, URL, or short SHA instead of copying them
+- never restate the content of AI instruction files — `CLAUDE.md`, `AGENTS.md`, rules, memory, and the like
 - omit a section with nothing to report
 - before writing, re-scan the draft against these rules and strip any violation
 
