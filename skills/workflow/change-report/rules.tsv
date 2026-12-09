@@ -1,5 +1,5 @@
 # change-report census rules: <key> TAB <regex>; several lines of one key are OR-ed
-# Regexes use only the subset POSIX ERE (awk) and .NET share: ( ) | ^ $ . * + ? [ ] and backslash escapes
+# Regexes are Python re, unanchored search, case-sensitive; test-sdk is POSIX ERE for git grep -E
 # Every key matches the lowercased path, except test-name (path as-is) and test-sdk (project file content, via git grep -E)
 source	\.(cs|fs|fsx|vb|java|kt|scala|groovy|go|rs|py|js|jsx|mjs|cjs|ts|tsx|mts|cts|php|rb|swift|dart|ex|exs|erl|hs|clj|lua|r|c|h|cc|cpp|cxx|hpp|hh|m|mm|zig)$
 source	\.sql$
