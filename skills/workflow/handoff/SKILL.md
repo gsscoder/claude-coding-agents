@@ -15,21 +15,21 @@ Save the state of the current conversation for a fresh session, load it back, or
 
 Mode: `$ARGUMENTS`
 - `snap[:tag] [focus]` — write a new snapshot; the optional focus is what the next session will work on
-- `restore[:tag] [branch]` — load the newest snapshot of the current branch, or of the named branch
+- `restore[:tag] [branch]` — load the newest snapshot of the current branch, or of the named branch, with exactly that tag, or untagged when none is given
 - `:tag` — optional, 1 to 32 letters or digits joined to the mode word; it separates parallel lines of work on one branch, such as sessions forked inside the coding agent
 - `clean` — delete old snapshots of every branch
 - anything else, or empty — the script rejects it in Step 1
 
 ## Methodology
 ### Step 1 — Path
-Run the handoff script from inside the project, passing the first word of `$ARGUMENTS` as the mode, tag included, then the branch for `restore` when given; pass nothing when `$ARGUMENTS` is empty, and never the focus:
-- Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/handoff.ps1" <mode> [branch]`
-- any other OS: `sh "${CLAUDE_SKILL_DIR}/scripts/handoff.sh" <mode> [branch]`
+Run `scripts/handoff.py` with Python 3 from inside the project, passing the first word of `$ARGUMENTS` as the mode, tag included, then the branch for `restore` when given; pass nothing when `$ARGUMENTS` is empty, and never the focus: `<python> -I <skill-dir>/scripts/handoff.py <mode> [branch]`
+- `scripts/handoff.py` is relative to this skill's directory, the one holding this SKILL.md; pass its absolute path, never a path relative to the current working directory
+- `<python>` is the first of `python3`, `python`, `py -3` whose `--version` prints `Python 3`; when none does, report `Python 3 not found` per the Output Format and stop
 
 What the script already decided, so you do not redo it:
 - root — the Git top-level directory, or the current directory outside Git
 - `snap` — creates `<root>/.ai/sessions/` and, inside Git, `<root>/.ai/.gitignore` holding `*` when absent, so Git ignores everything under `.ai/`; prints the absolute path of the next snapshot, `<branch>-<nnnn>[-<tag>].md`
-- `restore` — prints the absolute path of the highest-numbered snapshot of the branch with that tag, or with any tag or none when no tag is given
+- `restore` — prints the absolute path of the highest-numbered snapshot of the branch with exactly that tag, or the highest untagged one when no tag is given; tagged snapshots never match an untagged restore
 - `clean` — deletes snapshots older than 10 days across all branches, oldest first, keeping the newest of each branch and tag pair and never leaving fewer than 5; prints `removed <path>` per deleted file, then `kept <n>`
 - `<branch>` — the named or current branch, or `nobranch` on a detached HEAD or outside Git, keeping only `A-Za-z0-9` (`feat/some-branch-23761` → `featsomebranch23761`), so `-` stays an unambiguous separator
 - `<nnnn>` — the highest number of that branch over every tag plus one, four digits from `0000`
@@ -57,7 +57,7 @@ The script already deleted the files; report its output per the Output Format
 The snapshot targets an AI agent, not a human audience:
 - keep only the core of the conversation, the work toward the goal; drop side questions, tangents, and exchanges that changed nothing in the work, with or without a focus
 - describe the current state, not the history of the session — terse declarative statements, no narrative, no "as discussed above"
-- no bold, no blank lines — including directly after a heading — no trailing periods, no `---` separators
+- no bold, no blank lines — including directly after a heading and after the last line, which holds content — no trailing periods, no `---` separators
 - backticks only around literal code, identifiers, file paths, or commands
 - cover first what the next agent cannot recover from the repository: failed approaches and why they failed, user preferences and corrections, what was verified and how and what was not, decisions and the reason behind each
 - reference specs, plans, ADRs, issues, commits, and diffs by path, URL, or short SHA instead of copying them

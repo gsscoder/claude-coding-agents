@@ -87,8 +87,8 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 - **react-preflight** - Verifies a React frontend feature branch is safe to open a PR: dependencies install from an undrifted lockfile, the app typechecks/lints/builds, the test suite is green and actually ran, and the dev server and production preview both start without error; verification only, never fixes what it finds.
 
 ### Workflow
-- **change-report** - Reports at high level what a change set did — tracked working-tree changes, the current branch since its fork point, or one commit — as a table with one row per project (or per directory in a single-project repo) and test rows last; exact counts come from a bundled census script (POSIX sh or PowerShell, sharing one rules file), source files only; report only, never changes the repo.
-- **handoff** - `snap[:tag] [focus]` writes the current conversation into an AI-targeted snapshot under `.ai/sessions/<branch>-<nnnn>[-<tag>].md` at the repo or workspace root (Git-ignored through `.ai/.gitignore`): current state, decisions with reasons, failed approaches, user preferences, next steps, and where the work lives; references existing artifacts instead of duplicating them, redacts sensitive information. `restore[:tag] [branch]` loads the newest snapshot of the current or named branch, filtered by tag when given, and reports drift since it was taken. `clean` deletes snapshots older than 10 days, keeping the newest of each branch and tag pair and at least 5 in total. Paths and numbering come from a bundled script (POSIX sh or PowerShell). User-invocable only.
+- **change-report** - Reports at high level what a change set did — tracked working-tree changes, the current branch since its fork point, or one commit — as a table with one row per project (or per directory in a single-project repo) and test rows last; exact counts come from a bundled census script (Python 3, driven by a rules file), source files only; report only, never changes the repo.
+- **handoff** - `snap[:tag] [focus]` writes the current conversation into an AI-targeted snapshot under `.ai/sessions/<branch>-<nnnn>[-<tag>].md` at the repo or workspace root (Git-ignored through `.ai/.gitignore`): current state, decisions with reasons, failed approaches, user preferences, next steps, and where the work lives; references existing artifacts instead of duplicating them, redacts sensitive information. `restore[:tag] [branch]` loads the newest snapshot of the current or named branch with exactly the given tag, or the newest untagged one when none is given, and reports drift since it was taken. `clean` deletes snapshots older than 10 days, keeping the newest of each branch and tag pair and at least 5 in total. Paths and numbering come from a bundled script (Python 3). User-invocable only.
 
 ## Installation
 Assets are deployed with [Coding Agent Deployer](https://github.com/gsscoder/coding-agent-deployer) (`cadep`). It scans this repo for agents and skills, so you do not need to know their paths; skills are copied as whole directories into `.claude/skills/`
@@ -146,6 +146,14 @@ Even if subagents may be automatically invoked by Claude Code based on your requ
 "Use the forensics-analyst subagent to reverse-engineer this module"
 "I need the task-builder subagent to implement this spec"
 ```
+
+## Running the Tests
+The tests are for the bundled scripts (`handoff.py` and `census.py`). They are in `tests/` and use `pytest`. This is the only dependency. The scripts need only Python 3.8 or later and `git`
+```bash
+pip install pytest
+python -m pytest tests
+```
+Run the command from the repo root. pytest 9 needs Python 3.10 or later. On Python 3.8 or 3.9, install `pytest<8.4`: `pip install "pytest<8.4"`
 
 ## Porting to Other Tools
 Agent definitions in `agents/` are self-contained Markdown files. To recreate them in another AI-assisted development tool, either feed the `description` field from the frontmatter as a prompt to generate a new definition, or manually port the full agent body adapting structure and syntax to the target tool's specification.

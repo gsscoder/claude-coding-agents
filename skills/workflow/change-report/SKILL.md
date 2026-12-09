@@ -15,16 +15,17 @@ Report what one change set did, as a table with one row per project, or per dire
 
 Scope: `$ARGUMENTS`
 - empty — staged and unstaged changes to tracked files against `HEAD`; untracked files never count
-- `current` — the checked-out branch since its fork point from the nearest of `main`, `master`, `develop` (fewest commits to `HEAD`, local branch before `origin/`)
+- `current` — the checked-out branch since its fork point: the nearest merge base with any other local or remote branch (fewest commits to `HEAD`, local before remote); the branch's own remote copies and branches that already hold `HEAD` do not count; when no other branch shares history, the whole history of the branch against the empty tree, with base `the start`; on `main`, `master`, or `develop` the script stops
 - anything else — one commit (hash, tag, `HEAD~2`) against its first parent; a root commit against the empty tree
 
 ## Methodology
 ### Step 1 — Census
-Run the census script from inside the repository, passing `$ARGUMENTS` as its single argument, or nothing when empty:
-- Windows: `powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_SKILL_DIR}/scripts/census.ps1" [scope]`
-- any other OS: `sh "${CLAUDE_SKILL_DIR}/scripts/census.sh" [scope]`
+Run `scripts/census.py` with Python 3 from inside the repository, passing `$ARGUMENTS` as its single argument, or nothing when empty: `<python> -I <skill-dir>/scripts/census.py [scope]`
+- `scripts/census.py` is relative to this skill's directory, the one holding this SKILL.md; pass its absolute path, never a path relative to the current working directory
+- `<python>` is the first of `python3`, `python`, `py -3` whose `--version` prints `Python 3`; when none does, report `Python 3 not found` and stop
+- quote the scope argument: PowerShell reads the braces of `HEAD@{1}`
 
-Both scripts apply `${CLAUDE_SKILL_DIR}/rules.tsv` and emit identical output. Exit code 2 prints `error: <reason>` on stderr — report the reason and stop. Never rebuild the census from your own git commands: a hand tally is the failure this script exists to prevent
+The script applies `rules.tsv`, next to this SKILL.md. Exit code 2 prints `error: <reason>` on stderr — report the reason and stop. Never rebuild the census from your own git commands: a hand tally is the failure this script exists to prevent
 
 ### Step 2 — Parse
 Tab-separated records, first field the record type:
