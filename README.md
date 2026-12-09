@@ -4,17 +4,8 @@ A collection of specialized subagents and skills for [Claude Code](https://claud
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pipeline-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/pipeline-light.png">
-  <img alt="Agent pipeline: plan fans out to task-builder, test-builder and change-executor, then complexity-pruner, code-fixer, a session reset, and fact-checker" src="docs/pipeline-light.png" width="100%">
+  <img alt="Agent lifecycle map in six stages — understand, plan, build, review, fix, verify — with the agents available at each stage, which ones edit code, report only, or do both, the delegations between them, and the main path: feature-planner fans out to task-builder, test-builder and change-executor, then complexity-pruner, code-fixer, a session reset, intent-reviewer and fact-checker" src="docs/pipeline-light.png" width="100%">
 </picture>
-
-## What are Custom Subagents?
-Custom subagents are specialized AI assistants in Claude Code that focus on specific tasks. Each subagent is optimized with:
-- Tailored instructions for their domain
-- Specific tool permissions
-- Clear operational guidelines
-
-## What are Skills?
-Skills are packaged instructions Claude Code loads into the current context for a specific procedure — a checklist, a repo-specific workflow, a verification routine — rather than a separate agent identity. No isolated context, no tool-grant frontmatter to maintain; use one when the task is procedural rather than a role requiring judgment and boundaries.
 
 ## Repo Purpose
 This repo was created to use at work the agents I built for my side projects. Initially, there weren’t many changes from the Claude Code scaffold, but over time I gradually learned more details — so yes, in part (though to a lesser extent) it’s also a learning project.
@@ -26,6 +17,9 @@ This is why agent definitions need refinement:
 - The definition is **polluted with bold** and other text embellishments that only carry meaningful emphasis for **human readers**, without providing effective signals to the model.
 - There are too many **blank lines** and **trailing periods** that could be removed to reduce token processing overhead.
 - Some concepts are repeated with **excessive redundancy**.
+
+### In Step with Frontier Models
+These definitions are updated continuously, not written once. When a new frontier model is released, I review each agent and skill again. I remove each directive that the model now follows without instruction, and each one that teaches the model what it already does well. Such directives add tokens and noise, and they can make a model too careful or too strict. What stays is what the model still needs: boundaries, tool grants, the scope of each role, and the specific procedures where general ability is not sufficient. As a result, the definitions become shorter and more precise over time. Each update also gets the full benefit of the newest model, without old instructions that work against it.
 
 ## Which Agent to Install
 Subagents run in isolated contexts, but their **metadata is loaded** into the parent context **at startup**, like other tools, adding some upfront token overhead at scale. For this reason, only include the subagents you actually need to avoid unnecessary context bloat.
