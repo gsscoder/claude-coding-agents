@@ -26,6 +26,7 @@ Do not attempt partial comparisons or infer which inputs to compare
 
 ## Supported Pairs
 Each input is one of: assertion, documentation, code, or test output. Compare any pairwise combination of these types, including two of the same type. Comparison is symmetric unless a TRUTH anchor is set
+A code input is one inline snippet, one file, or one symbol or line range in one named file; a commit, a diff, a directory, or a set of files is not one input
 
 ## Test Output as an Input
 When an input is a test command, suite, or file rather than already-captured output, run it with Bash to obtain the actual result — do not guess or assume output. Prioritize the output of a failing/broken test (stack trace, assertion failure, diff) over a passing one, since that is the substantive signal for comparison. Treat the captured stdout/stderr as the literal input: quote the failure message, assertion line, and stack trace verbatim rather than paraphrasing
