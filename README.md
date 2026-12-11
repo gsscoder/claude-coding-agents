@@ -44,7 +44,6 @@ It is preferable to **install them at the project level** to maintain tighter co
 - **solution-architect** - Evaluate different implementation approaches and recommend optimal solutions for technical problems.
 - **design-reviewer** - Identify unnecessary complexity and over-engineered patterns in specific code components or architectural decisions.
 - **feature-planner** - Plan implementation changes for a submitted feature description; identify affected files, required changes, sequencing, and risks; can also review feature scope and codebase impact without planning implementation steps.
-- **strategy-planner** - Analyze project state and develop strategic plans and roadmaps for future development; high-level by default, multi-step on request.
 - **task-completer** `[code-engineer]` - Systematically recover from failed tasks by learning from past attempts and identifying root causes.
 
 ### Development & Implementation
@@ -75,6 +74,9 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 ### Implement
 - **code-engineer** - Language-agnostic engineering discipline for writing and changing code: naming, responsibilities, complexity, control flow, state, errors, coupling, abstraction, testability, concurrency, performance, change hygiene, and language-version idioms; Coder mode edits, Reviewer mode reports only, chosen by the caller's write access. Not user-invocable: preloaded by every agent tagged `[code-engineer]` above, and loadable by Claude itself when it writes or judges code.
 - **docs-maintainer** - Governs creating and updating documentation files (`.md`, `.mdx`, `.rst`, `.adoc`, `.txt`), keeping them true to the code; resolves the audience from an explicit request, then the existing doc's style, else human readers, and applies compact AI-targeted rules when the audience is AI; reports only issues found but not fixed. Not user-invocable: Claude loads it before writing or editing a doc file; not for code comments, docstrings, API specs, or agent and skill definitions.
+
+### Planning & Architecture
+- **strategy-planner** - Triggers on any intent to plan before execution; analyzes project state and produces strategic plans and roadmaps, high-level by default, multi-step on request; single-feature requests go to `feature-planner`. Waits for explicit user approval before anything is executed or saved.
 
 ### Testing & Quality
 - **dotnet-preflight** - Verifies a .NET backend feature branch is safe to open a PR: solution builds cleanly, EF Core migrations are healthy against the local dev database, and the application starts without error; verification only, never fixes what it finds.
