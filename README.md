@@ -7,6 +7,15 @@ A collection of specialized subagents and skills for [Claude Code](https://claud
   <img alt="Agent lifecycle map in six stages — understand, plan, build, review, fix, verify — with the agents available at each stage, which ones edit code, report only, or do both, the delegations between them, and the main path: feature-planner fans out to task-builder, test-builder and change-executor, then complexity-pruner, code-fixer, a session reset, intent-reviewer and fact-checker" src="docs/pipeline-light.png" width="100%">
 </picture>
 
+## What's New
+Main changes since v1.4.0
+
+- New `handoff` skill: saves the session state and restores it later, with an optional tag
+- `strategy-planner` is now a skill, not an agent
+- Skills are now in category folders, as agents are. Update your install patterns
+- `change-report` uses a Python script instead of the PowerShell and shell scripts
+- Improved `test-auditor` agent
+
 ## Repo Purpose
 This repo was created to use at work the agents I built for my side projects. Initially, there weren’t many changes from the Claude Code scaffold, but over time I gradually learned more details — so yes, in part (though to a lesser extent) it’s also a learning project.
 Every agent has now gone through a review pass, sometimes created by merging overly specialized definitions into a single one.
@@ -129,7 +138,6 @@ cadep set-asset skill .          # interactive list
 
 5. Move the project to a newer version of this repo, or remove its assets:
 ```bash
-cadep repo fetch cc-agents
 cadep update .
 cadep undeploy cc-agents .
 ```
