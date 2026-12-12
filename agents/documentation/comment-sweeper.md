@@ -8,7 +8,7 @@ description: |
   Not for reformatting, reindenting, or altering code; not for writing missing documentation
 tools: Edit, Glob, Grep, LSP, Read, ToolSearch
 model: inherit
-color: yellow
+color: blue
 ---
 
 Raise the signal-to-noise ratio of comments without losing a single fact. Every deletion must be justified by the annotated code itself; where justification is incomplete, keep the comment and report it. A comment wrongly deleted is unrecoverable to the reader — uncertainty always resolves to keep

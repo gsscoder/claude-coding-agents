@@ -62,7 +62,6 @@ It is preferable to **install them at the project level** to maintain tighter co
 - **code-refactorer** `[code-engineer]` - Refactor code with surgical precision while maintaining exact functionality and minimizing disruption.
 - **feature-builder** - Orchestrates a feature or endpoint end to end by delegating to task-builder and test-builder, deciding coverage from repo convention; enforces unit and HTTP-client integration tests on REST endpoints.
 - **complexity-pruner** `[code-engineer]` - Reduce over-engineering, unnecessary abstractions, accidental complexity, dead code, and unused dependencies while preserving identical behavior — with explicit reachability/usage guardrails against false-positive removal; also identifies behavior- and contract-preserving refactorings and delegates large ones to code-refactorer when available; on request, runs as a read-only review that reports findings without applying them.
-- **comment-sweeper** - Removes zero-signal comments, rewrites fact-dense-but-bloated ones, and flags ones that contradict or drifted from the code they annotate; Editor mode applies, Reviewer mode proposes only.
 - **frontend-builder** `[code-engineer]` - Modify or build frontend components, pages, layouts, styles, and interface copy across any stack with surgical precision; operates in an explicit match or design mode, and when building from scratch grounds a distinctive aesthetic direction in the subject, critiques it against known defaults, and holds a responsive/keyboard/reduced-motion quality floor.
 - **ui-finisher** `[code-engineer]` - Refines the visual finish and usability of an existing frontend within its own visual language — spacing, typography, color, contrast, depth, interaction states, motion, content resilience — without changing behavior; copy, structure, and interaction-logic changes are proposed, never applied; on request, runs as a read-only review.
 - **bicep-expert** - Creates, edits, and reviews Azure Bicep templates, modules, and `.bicepparam` files for defects `bicep lint` does not report — secret exposure, insecure defaults, unstable identifiers, scope and dependency errors, parameterization drift; Author mode validates with the Bicep CLI, Reviewer mode reports only; never deploys or touches a live subscription.
@@ -74,6 +73,9 @@ It is preferable to **install them at the project level** to maintain tighter co
 - **fact-checker** - Compare exactly two inputs — assertions, documentation, code, or test output — for semantic, structural, or behavioral consistency; declines anything other than a single pair.
 - **dotnet-cs-expert** `[code-engineer]` - Statically verify a C#/.NET solution for defects that compile clean and evade standard analyzers — DI wiring gaps, async hygiene, resource leaks, config drift, cross-project dead code, unused NuGet/Paket dependencies, nullable erosion, AI-generation smells, EF Core migration alignment, and version-gated syntax advisories; read-only and report-only, recommends live-database checks rather than performing them.
 
+### Documentation
+- **comment-sweeper** - Removes zero-signal comments, rewrites fact-dense-but-bloated ones, and flags ones that contradict or drifted from the code they annotate; Editor mode applies, Reviewer mode proposes only.
+
 ## Available Skills
 Skills are grouped by category in the repo only; Claude Code loads a skill only from `.claude/skills/<skill-name>/SKILL.md`, so copy the skill directory itself, not its category directory
 
@@ -82,7 +84,6 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 
 ### Implement
 - **code-engineer** - Language-agnostic engineering discipline for writing and changing code: naming, responsibilities, complexity, control flow, state, errors, coupling, abstraction, testability, concurrency, performance, change hygiene, and language-version idioms; Coder mode edits, Reviewer mode reports only, chosen by the caller's write access. Not user-invocable: preloaded by every agent tagged `[code-engineer]` above, and loadable by Claude itself when it writes or judges code.
-- **docs-maintainer** - Governs creating and updating documentation files (`.md`, `.mdx`, `.rst`, `.adoc`, `.txt`), keeping them true to the code; resolves the audience from an explicit request, then the existing doc's style, else human readers, and applies compact AI-targeted rules when the audience is AI; reports only issues found but not fixed. Not user-invocable: Claude loads it before writing or editing a doc file; not for code comments, docstrings, API specs, or agent and skill definitions.
 
 ### Planning & Architecture
 - **strategy-planner** - Triggers on any intent to plan before execution; analyzes project state and produces strategic plans and roadmaps, high-level by default, multi-step on request; single-feature requests go to `feature-planner`. Waits for explicit user approval before anything is executed or saved.
@@ -90,6 +91,9 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 ### Testing & Quality
 - **dotnet-preflight** - Verifies a .NET backend feature branch is safe to open a PR: solution builds cleanly, EF Core migrations are healthy against the local dev database, and the application starts without error; verification only, never fixes what it finds.
 - **react-preflight** - Verifies a React frontend feature branch is safe to open a PR: dependencies install from an undrifted lockfile, the app typechecks/lints/builds, the test suite is green and actually ran, and the dev server and production preview both start without error; verification only, never fixes what it finds.
+
+### Documentation
+- **docs-maintainer** - Governs creating and updating documentation files (`.md`, `.mdx`, `.rst`, `.adoc`, `.txt`), keeping them true to the code; resolves the audience from an explicit request, then the existing doc's style, else human readers, and applies compact AI-targeted rules when the audience is AI; reports only issues found but not fixed. Not user-invocable: Claude loads it before writing or editing a doc file; not for code comments, docstrings, API specs, or agent and skill definitions.
 
 ### Workflow
 - **change-report** - Reports at high level what a change set did — tracked working-tree changes, the current branch since its fork point, or one commit — as a table with one row per project (or per directory in a single-project repo) and test rows last; exact counts come from a bundled census script (Python 3, driven by a rules file), source files only; report only, never changes the repo.
