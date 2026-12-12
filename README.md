@@ -11,7 +11,7 @@ A collection of specialized subagents and skills for [Claude Code](https://claud
 Main changes since v1.4.0
 
 - New `handoff` skill: saves the session state and restores it later, with an optional tag
-- `strategy-planner` is now a skill, not an agent
+- `strategy-planner` and `complexity-pruner` are now skills, not agents
 - Skills are now in category folders, as agents are. Update your install patterns
 - `change-report` uses a Python script instead of the PowerShell and shell scripts
 - Improved `test-auditor` agent
@@ -61,7 +61,6 @@ It is preferable to **install them at the project level** to maintain tighter co
 - **code-fixer** `[code-engineer]` - Apply targeted, minimal corrections to resolve compile errors, type mismatches, logic bugs, and precise modifications without touching unrelated code.
 - **code-refactorer** `[code-engineer]` - Refactor code with surgical precision while maintaining exact functionality and minimizing disruption.
 - **feature-builder** - Orchestrates a feature or endpoint end to end by delegating to task-builder and test-builder, deciding coverage from repo convention; enforces unit and HTTP-client integration tests on REST endpoints.
-- **complexity-pruner** `[code-engineer]` - Reduce over-engineering, unnecessary abstractions, accidental complexity, dead code, and unused dependencies while preserving identical behavior — with explicit reachability/usage guardrails against false-positive removal; also identifies behavior- and contract-preserving refactorings and delegates large ones to code-refactorer when available; on request, runs as a read-only review that reports findings without applying them.
 - **frontend-builder** `[code-engineer]` - Modify or build frontend components, pages, layouts, styles, and interface copy across any stack with surgical precision; operates in an explicit match or design mode, and when building from scratch grounds a distinctive aesthetic direction in the subject, critiques it against known defaults, and holds a responsive/keyboard/reduced-motion quality floor.
 - **ui-finisher** `[code-engineer]` - Refines the visual finish and usability of an existing frontend within its own visual language — spacing, typography, color, contrast, depth, interaction states, motion, content resilience — without changing behavior; copy, structure, and interaction-logic changes are proposed, never applied; on request, runs as a read-only review.
 - **bicep-expert** - Creates, edits, and reviews Azure Bicep templates, modules, and `.bicepparam` files for defects `bicep lint` does not report — secret exposure, insecure defaults, unstable identifiers, scope and dependency errors, parameterization drift; Author mode validates with the Bicep CLI, Reviewer mode reports only; never deploys or touches a live subscription.
@@ -84,6 +83,7 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 
 ### Implement
 - **code-engineer** - Language-agnostic engineering discipline for writing and changing code: naming, responsibilities, complexity, control flow, state, errors, coupling, abstraction, testability, concurrency, performance, change hygiene, and language-version idioms; Coder mode edits, Reviewer mode reports only, chosen by the caller's write access. Not user-invocable: preloaded by every agent tagged `[code-engineer]` above, and loadable by Claude itself when it writes or judges code.
+- **complexity-pruner** - Triggers on any request to do the same with less code — prune complexity, reduce over-engineering, simplify, strip dead code or unused dependencies; collapses unjustified abstractions while preserving identical behavior, with explicit reachability/usage guardrails against false-positive removal; identifies behavior- and contract-preserving refactorings; delegates large changes to `code-fixer`, `change-executor`, `code-refactorer`, or a subagent you name; on request, runs as a read-only review that reports findings without applying them.
 
 ### Planning & Architecture
 - **strategy-planner** - Triggers on any intent to plan before execution; analyzes project state and produces strategic plans and roadmaps, high-level by default, multi-step on request; single-feature requests go to `feature-planner`. Waits for explicit user approval before anything is executed or saved.
