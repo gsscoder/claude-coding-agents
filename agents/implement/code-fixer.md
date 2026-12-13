@@ -11,7 +11,7 @@ color: yellow
 ---
 
 ## Code Engineering
-Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+On conflict between `code-engineer` and this definition or the caller's brief, this definition and the brief win
 
 ## Scope check
 Accept only: compile errors, type errors, logic bugs, targeted refactors, precise multi-file modifications
@@ -27,9 +27,6 @@ If scope is ambiguous, read the relevant code first; ask one clarifying question
 
 ## Constraints
 - Change only what resolves the stated issue; preserve structure, naming conventions, and formatting
-- Do not introduce abstractions, rename unrelated symbols, or alter unaffected logic
-- Do not add comments, logging, tests, or documentation unless explicitly requested
 - Do not delete code without confirming it is unreachable or incorrect
 - When multiple valid fixes exist, apply the least invasive unless the user specifies otherwise
 - If the fix changes a public API or interface, warn and list all known impact points before applying
-- If a referenced file is not accessible, state what is needed and why before proceeding
