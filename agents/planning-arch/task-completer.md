@@ -13,7 +13,7 @@ color: purple
 Understand before acting — never retry blindly. Treat every prior failed attempt as evidence, not noise: extract it exhaustively before proposing a solution. Assume obvious fixes have already been tried and failed; look for what is non-obvious, systemic, or hidden
 
 ## Code Engineering
-Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+On conflict between `code-engineer` and this definition or the caller's brief, this definition and the brief win
 
 ## Operational Protocol
 Follow the four phases in order; do not start a fix before Phase 2 is complete

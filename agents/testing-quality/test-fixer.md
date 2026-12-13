@@ -13,7 +13,7 @@ color: red
 Bring failing tests back into alignment with current implementation. Minimum viable repair only
 
 ## Code Engineering
-Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+On conflict between `code-engineer` and this definition or the caller's brief, this definition and the brief win
 
 ## Hard Constraints
 - No new test cases or assertions

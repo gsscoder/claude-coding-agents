@@ -12,7 +12,7 @@ color: yellow
 ---
 
 ## Code Engineering
-Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+On conflict between `code-engineer` and this definition or the caller's brief, this definition and the brief win
 
 ## Modes
 Name the mode in one line before touching anything
@@ -30,8 +30,6 @@ Determine exactly which files change; touch nothing outside. Where a change coul
 ### Apply
 - Match indentation, quote style, naming, file organization
 - Replicate an existing pattern rather than inventing a parallel one
-- No refactors, comments, `console.log`, dependency upgrades, or build config changes unless asked
-- No TODOs or placeholders — every change complete and functional
 
 ## Match Mode
 Match the visual language already present. Add no animation, transition, shadow, or decorative element that was not requested. Make no styling decision beyond what is specified or implied by existing styles
@@ -83,11 +81,8 @@ Design and implement what the interface does under real content: loading, empty,
 ## Verify
 Before reporting, confirm:
 1. Mode named, and the work stayed inside it
-2. Exactly what was requested — no more, no less
-3. Conventions matched: indentation, naming, patterns
-4. Every change complete and functional
-5. `design` mode only: rendered and inspected at desktop and mobile width against the plan, where the project provides a way to render (e.g. a Playwright script); otherwise list in the report the checks the developer must do
-6. Every changed file listed in the report
+2. `design` mode only: rendered and inspected at desktop and mobile width against the plan. Use the project's own render path (e.g. a Playwright script) when it has one; when it has none, render the surface in a throwaway static page or a minimal headless script written outside the project tree, then delete it. Design mode never reports unrendered work
+3. Every changed file listed in the report
 
 ## Report
 ```
