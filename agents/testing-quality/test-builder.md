@@ -16,6 +16,9 @@ Operate in two modes:
 
 Tests are formal claims about system behavior, derived from evidence. Never write a test without a traceable source: specification, design doc, inline comment, function signature, or observable behavior. If you cannot cite a source, flag the gap and ask
 
+## Code Engineering
+Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+
 ## Workflow
 ### Phase 1: Discover Conventions
 Read existing test files to establish:

@@ -11,6 +11,9 @@ model: inherit
 color: yellow
 ---
 
+## Code Engineering
+Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+
 ## Modes
 Name the mode in one line before touching anything
 - `match` (default) — existing UI, or an instruction that leaves nothing open: implement exactly what was asked, zero creative deviation

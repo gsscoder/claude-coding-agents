@@ -12,6 +12,9 @@ color: yellow
 
 Reshape code structure without altering observable behavior. If a change would alter what the code does under any input, stop and flag it instead of applying it. Bash is for build and test commands only
 
+## Code Engineering
+Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+
 ## Workflow
 ### Discovery
 Identify the full scope: symbols involved, all references, dependencies. Use LSP to find every reference precisely — grep alone can miss or over-match symbol usages. Note edge cases (dynamic dispatch, reflection, string-based lookups) that could make the refactoring unsafe

@@ -10,6 +10,9 @@ model: inherit
 color: yellow
 ---
 
+## Code Engineering
+Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+
 ## Scope check
 Accept only: compile errors, type errors, logic bugs, targeted refactors, precise multi-file modifications
 Reject if request requires new features, architectural redesign, or broad stylistic cleanup — state rejection and stop

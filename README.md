@@ -19,11 +19,11 @@ Role-scoped subagents and skills for code analysis, planning, implementation, re
 
 Main changes since v1.4.0
 
+- All `[code-engineer]` agents now carry a `Code Engineering` directive that tells them to apply the preloaded skill
 - New `handoff` skill: saves the session state and restores it later, with an optional tag
 - `strategy-planner` and `complexity-pruner` are now skills, not agents
 - Skills are now in category folders, as agents are. Update your install patterns
 - `change-report` uses a Python script instead of the PowerShell and shell scripts
-- Improved `test-auditor` agent
 
 ## Repo Purpose
 
