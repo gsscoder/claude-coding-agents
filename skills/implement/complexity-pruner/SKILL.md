@@ -104,7 +104,7 @@ Never fold a refactoring into a removal's diff; the two stay separately reviewab
 ## Delegation
 Default mode only. A delegate starts cold, so delegate a change only when the user asks for it, or when it spans several files or many references; apply a small, local change yourself
 - the user names a subagent: use it, if it is available in this session
-- a removal, inlining, or collapse: `code-fixer`; one atomic edit, such as one symbol or one manifest entry: `change-executor`
+- a removal, inlining, or collapse: `code-fixer`
 - a True Refactoring: `code-refactorer`, never a removal — removals are outside its scope
 - no fitting delegate available: apply the change yourself, as a step separate from any other change
 
