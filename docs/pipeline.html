@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Agent pipeline</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1c1f22;
+    --mono-text: #2b3036;
+    --muted: #63696f;
+    --border: #c9ced3;
+    --arrow: #9aa1a8;
+    --green-fill: #e7f4ec;
+    --green-border: #b5ddc7;
+    --green-text: #1a6a45;
+    --purple-fill: #edebfd;
+    --purple-border: #c7c0f0;
+    --purple-text: #3b2fa8;
+    --reset-fill: #f3f2ef;
+    --reset-border: #cfccc4;
+    --reset-text: #5c5c57;
+    --star: #b7791f;
+  }
+  html[data-theme="dark"] {
+    --bg: #0d1117;
+    --text: #e6edf3;
+    --mono-text: #d1d7e0;
+    --muted: #9198a1;
+    --border: #3d444d;
+    --arrow: #6e7681;
+    --green-fill: #0f2a1e;
+    --green-border: #2d5f45;
+    --green-text: #7edcaa;
+    --purple-fill: #1a1936;
+    --purple-border: #3b3781;
+    --purple-text: #b8b2ff;
+    --reset-fill: #1a1a19;
+    --reset-border: #3d3d38;
+    --reset-text: #a8a69f;
+    --star: #e3b341;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1280px; height: 643px; position: relative; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .band { position: absolute; left: 45px; right: 45px; display: flex; align-items: flex-start; }
+  #band1 { top: 54px; }
+  #band2 { top: 314px; }
+
+  .col { display: flex; flex-direction: column; }
+  .head { display: flex; align-items: center; gap: 9px; }
+  .num { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .4px; }
+  .title { font-size: 17px; font-weight: 700; letter-spacing: .1px; }
+  .rule { flex: 1; height: 1px; background: var(--border); margin-left: 6px; }
+  .sub { font-size: 13.5px; color: var(--muted); margin: 8px 0 15px; }
+
+  .rows { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .row { display: flex; align-items: center; gap: 8px; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    font-size: 15.5px; line-height: 1; white-space: nowrap;
+    padding: 7px 12px; border: 1.5px solid var(--border); border-radius: 7px;
+    color: var(--mono-text); background: var(--bg);
+  }
+  .chip.edit { border-color: var(--green-border); background: var(--green-fill); color: var(--green-text); }
+  .chip.dual {
+    border-color: var(--green-border); color: var(--green-text);
+    background: linear-gradient(to top right, var(--green-fill) 0 49.5%, var(--bg) 50.5% 100%);
+  }
+  .star { color: var(--star); font-size: 13px; line-height: 1; }
+  .note { font-size: 13px; color: var(--muted); }
+
+  .panel {
+    border: 1.5px solid var(--purple-border); background: var(--purple-fill);
+    border-radius: 9px; padding: 11px 12px 12px;
+  }
+  .panel-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 9px; }
+  .panel-name {
+    font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    font-size: 16px; font-weight: 700; color: var(--purple-text);
+  }
+  .panel-tag { font-size: 12.5px; color: var(--purple-text); opacity: .85; }
+
+  .reset {
+    border: 1.5px dashed var(--reset-border); background: var(--reset-fill);
+    border-radius: 9px; padding: 13px 16px; width: 172px; color: var(--reset-text);
+  }
+  .reset b { display: block; font-size: 15px; font-weight: 700; margin-bottom: 5px; color: var(--reset-text); }
+  .reset span { font-size: 13px; line-height: 1.35; }
+
+  .entry { font-size: 13px; color: var(--muted); margin-top: 14px; }
+  .entry b { color: var(--text); }
+
+  .arrow { display: flex; align-items: center; }
+  .arrow svg { display: block; }
+  .fan { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .fan .cap { font-size: 11.5px; letter-spacing: 1.1px; color: var(--muted); text-align: center; line-height: 1.3; }
+
+  .legend {
+    position: absolute; left: 45px; right: 45px; top: 570px;
+    border-top: 1px solid var(--border); padding-top: 21px;
+    display: flex; align-items: center; gap: 26px;
+    font-size: 13px; color: var(--text);
+  }
+  .legend div { display: flex; align-items: center; gap: 9px; }
+  .sw { width: 26px; height: 15px; border-radius: 5px; border: 1.5px solid var(--border); background: var(--bg); }
+  .sw.edit { border-color: var(--green-border); background: var(--green-fill); }
+  .sw.dual { border-color: var(--green-border); background: linear-gradient(to top right, var(--green-fill) 0 49.5%, var(--bg) 50.5% 100%); }
+  .sw.orch { border-color: var(--purple-border); background: var(--purple-fill); }
+</style>
+</head>
+<body>
+
+<div class="band" id="band1">
+  <div class="col" style="width:300px">
+    <div class="head"><span class="num">01</span><span class="title">Understand</span><span class="rule"></span></div>
+    <div class="sub">Read before you change</div>
+    <div class="rows">
+      <div class="chip">code-analyst</div>
+      <div class="chip">forensics-analyst</div>
+    </div>
+  </div>
+
+  <div class="arrow" style="margin:0 10px; padding-top:99px">
+    <svg width="46" height="12"><path d="M0 6 H34" stroke="var(--arrow)" stroke-width="1.6" fill="none"/><path d="M34 1.5 L44 6 L34 10.5 Z" fill="var(--arrow)"/></svg>
+  </div>
+
+  <div class="col" style="width:308px">
+    <div class="head"><span class="num">02</span><span class="title">Plan</span><span class="rule"></span></div>
+    <div class="sub">Settle the design</div>
+    <div class="rows">
+      <div class="chip"><span class="star">★</span>feature-planner</div>
+      <div class="chip">solution-architect</div>
+      <div class="chip">strategy-planner</div>
+    </div>
+  </div>
+
+  <div class="fan" style="margin:0 8px; padding-top:86px">
+    <div class="cap">FAN OUT<br>PER STEP</div>
+    <svg width="76" height="12"><path d="M0 6 H64" stroke="var(--arrow)" stroke-width="1.6" fill="none"/><path d="M64 1.5 L74 6 L64 10.5 Z" fill="var(--arrow)"/></svg>
+  </div>
+
+  <div class="col" style="flex:1">
+    <div class="head"><span class="num">03</span><span class="title">Build</span><span class="rule"></span></div>
+    <div class="sub">Write the change</div>
+    <div class="rows">
+      <div class="panel">
+        <div class="panel-head"><span class="panel-name">feature-builder</span><span class="panel-tag">orchestrates</span></div>
+        <div class="row">
+          <div class="chip edit"><span class="star">★</span>task-builder</div>
+          <div class="chip edit"><span class="star">★</span>test-builder</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="chip edit">code-refactorer</div>
+        <div class="chip dual">bicep-expert</div>
+      </div>
+      <div class="row">
+        <div class="chip edit">frontend-builder</div>
+        <svg width="34" height="12"><path d="M0 6 H22" stroke="var(--arrow)" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/><path d="M22 1.5 L32 6 L22 10.5 Z" fill="var(--arrow)"/></svg>
+        <div class="chip dual">ui-finisher</div>
+        <span class="note">optional</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="band" id="band2">
+  <div class="col" style="width:470px">
+    <div class="head"><span class="num">04</span><span class="title">Review</span><span class="rule"></span></div>
+    <div class="sub">Find problems</div>
+    <div class="rows">
+      <div class="row">
+        <div class="chip dual"><span class="star">★</span>complexity-pruner</div>
+        <svg width="34" height="12"><path d="M0 6 H22" stroke="var(--arrow)" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/><path d="M22 1.5 L32 6 L22 10.5 Z" fill="var(--arrow)"/></svg>
+        <div class="chip edit">code-refactorer</div>
+      </div>
+      <div class="row">
+        <div class="chip">bug-hunter</div>
+        <div class="chip">design-reviewer</div>
+        <div class="chip">test-auditor</div>
+      </div>
+      <div class="row">
+        <div class="chip dual">comment-sweeper</div>
+        <div class="chip">convention-auditor</div>
+      </div>
+      <div class="row">
+        <div class="chip">rest-auditor</div>
+        <div class="chip">legacy-guard</div>
+        <div class="chip">dotnet-cs-expert</div>
+      </div>
+    </div>
+    <div class="entry"><b>▲ Also an entry point:</b> run an audit without a plan</div>
+  </div>
+
+  <div class="arrow" style="margin:0 10px; padding-top:105px">
+    <svg width="46" height="12"><path d="M0 6 H34" stroke="var(--arrow)" stroke-width="1.6" fill="none"/><path d="M34 1.5 L44 6 L34 10.5 Z" fill="var(--arrow)"/></svg>
+  </div>
+
+  <div class="col" style="width:176px">
+    <div class="head"><span class="num">05</span><span class="title">Fix</span><span class="rule"></span></div>
+    <div class="sub">Resolve each finding</div>
+    <div class="rows">
+      <div class="chip edit"><span class="star">★</span>code-fixer</div>
+      <div class="chip edit">test-fixer</div>
+      <div class="note" style="margin-top:4px">▼ fails again and again</div>
+      <div class="chip edit" style="margin-top:4px">task-completer</div>
+    </div>
+  </div>
+
+  <div class="arrow" style="margin:0 10px; padding-top:105px">
+    <svg width="46" height="12"><path d="M0 6 H34" stroke="var(--arrow)" stroke-width="1.6" fill="none"/><path d="M34 1.5 L44 6 L34 10.5 Z" fill="var(--arrow)"/></svg>
+  </div>
+
+  <div class="reset" style="margin-top:96px">
+    <b>Session reset</b>
+    <span>No memory of plan or implementation</span>
+  </div>
+
+  <div class="arrow" style="margin:0 10px; padding-top:105px">
+    <svg width="46" height="12"><path d="M0 6 H34" stroke="var(--arrow)" stroke-width="1.6" fill="none"/><path d="M34 1.5 L44 6 L34 10.5 Z" fill="var(--arrow)"/></svg>
+  </div>
+
+  <div class="col" style="flex:1">
+    <div class="head"><span class="num">06</span><span class="title">Verify</span><span class="rule"></span></div>
+    <div class="sub">Check against intent</div>
+    <div class="rows">
+      <div class="chip"><span class="star">★</span>intent-reviewer</div>
+      <div class="chip"><span class="star">★</span>fact-checker</div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div><span class="sw edit"></span>Edits code</div>
+  <div><span class="sw"></span>Reports only</div>
+  <div><span class="sw dual"></span>Two modes: edit or report</div>
+  <div><span class="sw orch"></span>Orchestrates other agents</div>
+  <div>
+    <svg width="34" height="12"><path d="M0 6 H20" stroke="var(--arrow)" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/><path d="M22 1.5 L32 6 L22 10.5 Z" fill="var(--arrow)"/></svg>
+    Delegates, or optional pass
+  </div>
+  <div><span class="star" style="font-size:14px">★</span>Main path</div>
+</div>
+
+<script>
+  if (location.search.includes("dark")) document.documentElement.dataset.theme = "dark";
+</script>
+</body>
+</html>

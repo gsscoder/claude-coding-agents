@@ -11,7 +11,7 @@ Role-scoped subagents and skills for code analysis, planning, implementation, re
 
   <source media="(prefers-color-scheme: light)" srcset="docs/pipeline-light.png">
 
-  <img alt="Agent lifecycle map in six stages — understand, plan, build, review, fix, verify — with the agents available at each stage, which ones edit code, report only, or do both, the delegations between them, and the main path: feature-planner fans out to task-builder, test-builder and change-executor, then complexity-pruner, code-fixer, a session reset, intent-reviewer and fact-checker" src="docs/pipeline-light.png" width="100%">
+  <img alt="Agent lifecycle map in six stages — understand, plan, build, review, fix, verify — with the agents available at each stage, which ones edit code, report only, or do both, the delegations between them, and the main path: feature-planner fans out to task-builder and test-builder, then complexity-pruner, code-fixer, a session reset, intent-reviewer and fact-checker" src="docs/pipeline-light.png" width="100%">
 
 </picture>
 
@@ -79,7 +79,6 @@ It is preferable to **install them at the project level** to maintain tighter co
 ### Implementation
 
 - **task-builder** `[code-engineer]` - Implements development tasks from a single well-scoped step to a full feature translated from a design discussion, API spec, or documented requirement; also handles rewrites and rebuild-style refactors where the replacement is decided; declines requests with open design decisions remaining
-- **change-executor** `[code-engineer]` - Executes a single, clearly scoped code modification (rename, value swap, signature adjustment, small addition/removal); declines requests that are too broad or require design decisions
 - **code-fixer** `[code-engineer]` - Applies targeted, minimal corrections to resolve compile errors, type mismatches, logic bugs, and precise modifications without touching unrelated code
 - **code-refactorer** `[code-engineer]` - Restructures code without behavior change: extracts methods and classes, renames symbols with all references, removes duplication
 - **feature-builder** - Orchestrates a feature or endpoint end to end by delegating to task-builder and test-builder, deciding coverage from repo convention; enforces unit and HTTP-client integration tests on REST endpoints
@@ -110,7 +109,7 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 ### Implementation
 
 - **code-engineer** - Language-agnostic engineering discipline for writing and changing code: naming, responsibilities, complexity, control flow, state, errors, coupling, abstraction, testability, concurrency, performance, change hygiene, and language-version idioms; Coder mode edits, Reviewer mode reports only, chosen by the caller's write access. Not user-invocable: preloaded by every agent tagged `[code-engineer]` above, and loadable by Claude itself when it writes or judges code
-- **complexity-pruner** - Triggers on any request to do the same with less code — prune complexity, reduce over-engineering, simplify, strip dead code or unused dependencies; collapses unjustified abstractions while preserving identical behavior, with explicit reachability/usage guardrails against false-positive removal; never removes trust-boundary validation, data-loss error handling, security checks, or accessibility markup; identifies behavior- and contract-preserving refactorings; delegates large changes to `code-fixer`, `change-executor`, `code-refactorer`, or a subagent you name; on request, runs as a read-only review that reports findings without applying them
+- **complexity-pruner** - Triggers on any request to do the same with less code — prune complexity, reduce over-engineering, simplify, strip dead code or unused dependencies; collapses unjustified abstractions while preserving identical behavior, with explicit reachability/usage guardrails against false-positive removal; never removes trust-boundary validation, data-loss error handling, security checks, or accessibility markup; identifies behavior- and contract-preserving refactorings; delegates large changes to `code-fixer`, `code-refactorer`, or a subagent you name; on request, runs as a read-only review that reports findings without applying them
 
 ### Planning & Architecture
 
