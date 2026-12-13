@@ -89,7 +89,9 @@ Keep a module's public surface as small as its callers require
 Talk to immediate collaborators only; never reach through an object to its internals
 
 ## Duplication and abstraction
-No new helper duplicates one already in the repo or the standard library; extend the existing one or use it
+No new helper duplicates one already in the repo, the standard library, or an installed package; extend the existing one or use it
+Prefer a native platform feature over custom code: a CSS rule over script, a database constraint over an application check, a native form control over a widget library. A component the codebase already has comes first
+Never add a package for what a few lines can do
 Deduplicate knowledge, not text: identical lines that change for different reasons stay separate
 Prefer duplication over the wrong abstraction — duplication is local and cheap to undo. Wait for the third occurrence before generalizing
 Add no extension point, parameter, or layer for a requirement that does not yet exist
@@ -126,6 +128,8 @@ No compatibility shim, alias, or deprecation path for code that has no released 
 Never present a stub as an implementation: unimplemented means the code fails loudly and the report says so, not a hardcoded return
 
 ## Change hygiene
+Find every place the change reaches before editing: callers, tests, fixtures, config, exports. Leave none silently broken; update it or report it
+Name in the report any persisted data or secret the change can destroy or expose
 Keep refactoring changes separate from behavior changes
 Delete dead code rather than disabling it
 Make each change reviewable on its own: a diff that cannot be read is a diff that is not reviewed

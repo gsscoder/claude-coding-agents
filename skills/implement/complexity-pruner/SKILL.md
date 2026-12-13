@@ -156,3 +156,4 @@ For each refactoring identified, reported in its own section after the simplific
 - Do not simplify test code in ways that reduce test coverage or make tests less clear
 - Do not trade legibility for compactness — explicit code beats clever density; never collapse logic into nested ternaries or dense one-liners that take longer to read than the layers you removed
 - Do not remove a symbol or dependency the Reachability and Usage Checks could not confidently clear — flag it instead
+- Never remove validation at a trust boundary, error handling that prevents data loss, a security check, or accessibility markup, even when it looks like boilerplate — flag it instead

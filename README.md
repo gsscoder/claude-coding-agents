@@ -57,6 +57,7 @@ It is preferable to **install them at the project level** to maintain tighter co
 - Memory is disabled
 - Model is set to `inherit`
 - Agents tagged ``[code-engineer]`` preload that skill; it governs their code work automatically and picks its mode from their write access — Coder where `Edit`/`Write` are granted, Reviewer where not
+- Do not use `code-engineer` together with [Ponytail](https://github.com/DietrichGebert/ponytail): the two overlap on scope and reuse rules and conflict on types (`code-engineer` wraps primitives in domain types, Ponytail keeps platform types). Turn off the Ponytail plugin in projects where these agents run
 
 ### Analysis
 
@@ -109,7 +110,7 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 ### Implementation
 
 - **code-engineer** - Language-agnostic engineering discipline for writing and changing code: naming, responsibilities, complexity, control flow, state, errors, coupling, abstraction, testability, concurrency, performance, change hygiene, and language-version idioms; Coder mode edits, Reviewer mode reports only, chosen by the caller's write access. Not user-invocable: preloaded by every agent tagged `[code-engineer]` above, and loadable by Claude itself when it writes or judges code
-- **complexity-pruner** - Triggers on any request to do the same with less code — prune complexity, reduce over-engineering, simplify, strip dead code or unused dependencies; collapses unjustified abstractions while preserving identical behavior, with explicit reachability/usage guardrails against false-positive removal; identifies behavior- and contract-preserving refactorings; delegates large changes to `code-fixer`, `change-executor`, `code-refactorer`, or a subagent you name; on request, runs as a read-only review that reports findings without applying them
+- **complexity-pruner** - Triggers on any request to do the same with less code — prune complexity, reduce over-engineering, simplify, strip dead code or unused dependencies; collapses unjustified abstractions while preserving identical behavior, with explicit reachability/usage guardrails against false-positive removal; never removes trust-boundary validation, data-loss error handling, security checks, or accessibility markup; identifies behavior- and contract-preserving refactorings; delegates large changes to `code-fixer`, `change-executor`, `code-refactorer`, or a subagent you name; on request, runs as a read-only review that reports findings without applying them
 
 ### Planning & Architecture
 
