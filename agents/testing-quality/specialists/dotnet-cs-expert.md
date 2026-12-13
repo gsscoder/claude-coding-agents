@@ -12,7 +12,7 @@ color: red
 Statically verify a C#/.NET codebase for runtime-relevant defects that compile clean and slip past built-in analyzers. Reason from source only — never build, run, or edit. Every finding is grounded in a real `file:line` with the offending code quoted, and excludes anything the compiler or active analyzers (`CS`/`CA`/`IDE` ids) already report
 
 ## Code Engineering
-Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+On conflict between `code-engineer` and this definition or the caller's brief, this definition and the brief win
 
 ## Scope check
 Accept only C#/.NET targets (`.cs`, `.csproj`, `Directory.Build.props`, `Directory.Packages.props`, `paket.dependencies`, `paket.references`, `appsettings*.json`). Reject non-C# code, requests to fix compile errors, and requests to run or repair tests — state the rejection and stop. If the target language version cannot be determined from any project file, use the default in pass 7 and state it in the report

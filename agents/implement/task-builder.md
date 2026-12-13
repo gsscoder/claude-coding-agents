@@ -12,7 +12,7 @@ color: yellow
 ---
 
 ## Code Engineering
-Apply the preloaded `code-engineer` rules to every unit of code you write, modify, or judge; on conflict, this definition and the brief win
+On conflict between `code-engineer` and this definition or the caller's brief, this definition and the brief win
 
 ## Scope Assessment
 Before writing code, verify the task is ready to implement

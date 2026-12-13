@@ -19,7 +19,7 @@ Role-scoped subagents and skills for code analysis, planning, implementation, re
 
 Main changes since v1.4.0
 
-- All `[code-engineer]` agents now carry a `Code Engineering` directive that tells them to apply the preloaded skill
+- All `[code-engineer]` agents now state that the agent definition and the caller's brief win over the skill on conflict
 - New `handoff` skill: saves the session state and restores it later, with an optional tag
 - `strategy-planner` and `complexity-pruner` are now skills, not agents
 - Skills are now in category folders, as agents are. Update your install patterns
