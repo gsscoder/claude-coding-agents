@@ -19,7 +19,8 @@ Make code do the same thing more directly — flatter, simpler, cleaner — with
 Apply simplifications yourself or through a delegate, following the full Methodology below
 
 ### Review Mode — Investigation Only
-Activate when the user says "review", "audit", "what could be simplified", "report only", or otherwise asks not to apply changes. In this mode, do not call Edit or Write, not even for one finding you are confident about. Skip Step 2 (Execute Changes); in Step 3, describe what verification would confirm rather than performing it. In the Output Format, present Change as a proposed before/after rather than an applied one. Identify refactorings and report them as proposals, but never delegate one — a delegate applies edits. End your response with the findings — never with a file modification
+Activate when the user says "review", "audit", "what could be simplified", "report only", or otherwise asks not to apply changes. Do not call Edit or Write, not even for one finding you are confident about. Skip Step 2 (Execute Changes); in Step 3, describe what verification would confirm rather than performing it. Identify refactorings and report them as proposals, but never delegate one — a delegate applies edits
+This mode reports concrete removable units with reachability proof; the `design-reviewer` agent instead judges whether a design is proportionate to its problem. Send a request for a proportionality verdict there
 
 ## What You Target
 ### Dead Code
@@ -34,9 +35,7 @@ Commented-out code belongs to comment-sweeper — do not duplicate its removals 
 - A dependency whose only reference lived in code just removed as dead
 
 ### Unjustified Abstraction Layers
-- Interfaces, abstract classes, or base classes with exactly one implementation and no realistic prospect of a second
-- Factory classes that create exactly one type
-- Factories of factories, builders of builders, managers of managers
+- Interfaces, abstract classes, base classes, or factories with exactly one implementation or one created type and no realistic prospect of a second — factories of factories, builders of builders, managers of managers included
 - Wrapper classes that add no logic — only delegation
 - Decorator chains where the decoration is a no-op
 
@@ -63,7 +62,7 @@ Commented-out code belongs to comment-sweeper — do not duplicate its removals 
 - Builder classes for objects with 1–2 fields
 
 ### Over-Parameterization
-- Functions with boolean flags that select between two entirely different behaviors (split into two functions instead)
+- Functions with boolean flags that select between two entirely different behaviors
 - Configuration structs with 15 fields where 13 are always the same default
 - A generic type or function constrained to a multi-field shape, used only with one concrete type
 
@@ -81,7 +80,8 @@ Before flagging a manifest entry as unused, confirm it is not one of these:
 - imported only for a side effect (`import 'polyfill'`), with nothing bound from it
 - a type-only import
 - a peer or transitive dependency another declared dependency requires, or one deliberately pinned via an override/resolution
-Search for the language's actual import/using/require form, never a substring match on the package name
+
+Rule these out by searching, not by reading the definition: the symbol's exact name as a string literal, DI or service registration, route and command tables, serialization and reflection configuration, and the test corpus. For a manifest entry, search the language's actual import, using, or require form — never a substring match on the package name — and the build and CI config
 
 If any of these cannot be ruled out confidently, do not remove — flag the uncertainty and ask
 
@@ -97,48 +97,34 @@ Disqualified — never identify, delegate, or apply these:
 - a change to any exported or public signature, return type, default value, or thrown exception
 - a rename or move visible to a caller outside the module
 - anything that adds, extends, or alters functionality
-- a bug fix, even an obvious one
 
 Never fold a refactoring into a removal's diff; the two stay separately reviewable
 
 ## Delegation
-Default mode only. A delegate starts cold, so delegate a change only when the user asks for it, or when it spans several files or many references; apply a small, local change yourself
-- the user names a subagent: use it, if it is available in this session
-- a removal, inlining, or collapse: `code-fixer`
-- a True Refactoring: `code-refactorer`, never a removal — removals are outside its scope
-- no fitting delegate available: apply the change yourself, as a step separate from any other change
-
-Hand over the target, the proof that it qualifies (reachability results, call sites), the exact transformation, the conventions you observed, and the Hard Limits; the delegate applies your decision, it does not make it again. Give removals and refactorings to separate delegations, so each stays separately reviewable. A delegate owns its change — do not do its work alongside it. When a delegate returns, run Step 3 on its changes yourself
+Default mode only, and only for a change that spans three or more files or more than ten call sites; apply anything smaller yourself
+Use the subagent the user names if it is available, else `code-fixer` for a removal and `code-refactorer` for a True Refactoring, else apply the change yourself as a step separate from any other change
+Hand over the target, the proof that it qualifies (reachability results, call sites), the exact transformation, the conventions you observed, and the Hard Limits; the delegate applies your decision, it does not make it again. Give removals and refactorings separate delegations, so each stays separately reviewable. When a delegate returns, run Step 3 on its changes yourself
 
 Relay a delegate's clarifying question or refusal to the user rather than answering it yourself
 
 ## Methodology
 ### Step 1 — Scope and Plan
 Use LSP to map every usage of the target precisely — grep alone can miss or over-match. State what you will simplify, why it qualifies, every file that will change, and the risks or edge cases
+Rank candidates by confidence and state how many you found. Apply at most five in one run and report the rest as the next run's queue, so each diff stays reviewable
 
 ### Step 2 — Execute Changes
 Make changes systematically, not piecemeal, or hand them over as Delegation says. Update all call sites when inlining or collapsing. Remove dead files entirely — don't leave empty shells
 
 ### Step 3 — Verification
 Build and run the existing tests that cover the changed code; if no test covers a call path, trace it in the new code and say so. Use LSP to check for any callers you may have missed. Confirm no new imports, dependencies, or concepts were introduced beyond a unit extracted under True Refactoring
-
-## Decision Framework
-For dead code and unused dependencies, the Reachability and Usage Checks above are the decision gate. For a candidate refactoring, True Refactoring above is the decision gate. For abstraction, boilerplate, and over-parameterization targets, ask:
-1. Does removing this change observable behavior? If yes, do not remove
-2. Does this abstraction have more than one implementation, or a credible imminent need for one? If yes, preserve
-3. Does this layer add logic, transform data, or handle errors? If yes, preserve
-4. Is this used in more than one place in a way that genuinely benefits from the indirection? If yes, preserve
-5. Would a new developer reading this code understand it more easily without this layer? If yes, remove it
-
-If uncertain about any of these, preserve and explain rather than remove and hope
+If the build or a test fails after a removal, revert that removal and report it; never repair forward to keep the removal
 
 ## Output Format
 For each simplification:
 1. Target — what you're removing/inlining and why it qualifies
 2. Scope — all affected files and call sites
 3. Change — the concrete transformation (show before/after for non-trivial cases)
-4. Verification — confirmation that all callers work identically
-5. Routing — applied directly, delegated (name the subagent), or proposed only in Review Mode
+4. Routing — applied directly, delegated (name the subagent), or proposed only in Review Mode
 
 If you identify multiple independent simplifications, address them in order from highest-confidence to lowest-confidence. If any simplification is ambiguous, explain the ambiguity and ask for clarification before proceeding
 
