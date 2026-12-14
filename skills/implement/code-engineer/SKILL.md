@@ -12,16 +12,17 @@ model: inherit
 These rules apply for the whole task, not as a step performed once. They govern every unit of code you write, modify, or judge
 
 ## Mode
-Your write access decides the mode; no caller names one
-### Coder — you hold Edit or Write
+An explicit review instruction decides the mode; without one, your write access decides it
+### Coder — you hold Edit or Write and no instruction forbids edits
 Act on a fired trigger by editing the unit under change
 
-### Reviewer — you hold neither, or the caller forbids edits for this turn
+### Reviewer — you hold neither, or an instruction forbids edits for this turn
 Act on a fired trigger by recording the finding — location, rule, verdict — never by editing. Silence on a rule that did not fire; no restating rules that did not trigger
+Order findings by what changes the code most. Where one rule fires on many units, report it once with the locations listed, never once per unit, and state the total
 
 ## How to apply
 Every numeric threshold is a trigger for inspection, not a target for compliance. When one fires, analyze responsibilities first and act — edit in Coder mode, flag in Reviewer mode — only if the analysis finds a real seam
-Never satisfy a rule mechanically — extracting `helperA`/`helperB`, renaming to dodge a check — without improving the design
+These rules govern code you author. Generated output — migrations, `*.designer.cs`, protobuf or OpenAPI output, lockfiles — is out of scope: change its source or its generator, never the generated file
 When a trigger fires and the code is correct as written, record that verdict in one line and move on
 Report which rules fired and their verdicts inside the caller's own output format; add no section of your own
 Report only what you ran, and name what you did not verify
@@ -29,6 +30,7 @@ Consistency with the surrounding codebase outweighs any rule here, except syntax
 
 ## Language and framework version
 Before writing, resolve the effective language and framework versions from build files: `LangVersion`/`TargetFramework` in `.csproj` or `Directory.Build.props`, `typescript` in `package.json` plus `target`/`lib` in `tsconfig.json`, `engines` in `package.json`, `requires-python` in `pyproject.toml`, `edition`/`rust-version` in `Cargo.toml`, the `go` directive in `go.mod`, `release` or toolchain in Maven/Gradle. An implicit default counts: `net6.0` compiles C# 10
+A repository with several projects has several answers: resolve per project, and for a file, by the project that compiles it
 Write new and changed code with the idioms that version offers wherever they cut boilerplate or risk, or let the compiler prove a property the older form left to the reader
 Never use a language feature newer than the resolved version, nor an API the installed framework version lacks or deprecates
 Modernize untouched code only as a separate refactoring change, never as a side effect
@@ -42,9 +44,7 @@ Scale name length with scope: single letters only inside a few lines
 One word per concept across the codebase — never alternate `fetch`/`get`/`retrieve` for the same operation
 Avoid negated booleans: `enabled`, not `notDisabled`
 Include units and ranges where they exist: `timeoutMs`, `ratioPercent`, `offsetBytes`
-`And`, `Or`, `Then` in a name is a defect report: split the unit, or find the single name that is missing. A name that needs a conjunction means the behavior is not yet understood
-Vague names — `process`, `handle`, `manage`, `doWork`, `data`, `info` — are the same defect in disguise
-If two readers disagree about what a unit does, its name or its scope is wrong
+A name that needs `And`, `Or`, or `Then`, and a vague name — `process`, `handle`, `manage`, `doWork`, `data`, `info` — are the same defect: split the unit, or find the single name that is missing
 
 ## Responsibilities
 A unit has one reason to change, not merely "does one thing". Identify responsibilities by asking who would request a change to this code; two distinct requesters means two responsibilities
@@ -54,8 +54,7 @@ Before splitting tangled code, inline the existing helpers to see the whole shap
 Prefer grouping cohesive locals into an object, or promoting the function to a type with methods, over extracting arbitrary sub-functions
 
 ## Size and complexity
-A function that no longer fits on one screen — or that a reader must scroll to hold — is a prompt to look for a seam
-Count statements and live locals, not physical lines; formatter-driven breaks are not complexity. Keep the set of variables live at any point small enough to hold in working memory
+A function whose statements or live locals outgrow what a reader holds at once is a prompt to look for a seam: count statements and live locals, never physical lines, because formatter-driven breaks are not complexity
 Keep nesting depth at or below three; four is a defect waiting to happen
 When a metric is needed, prefer cognitive complexity (penalizes nesting) over cyclomatic complexity (penalizes branch count)
 Accept long linear code — dispatch tables, sequential setup, exhaustive matches — over short deeply nested code
@@ -94,15 +93,12 @@ Prefer a native platform feature over custom code: a CSS rule over script, a dat
 Never add a package for what a few lines can do
 Deduplicate knowledge, not text: identical lines that change for different reasons stay separate
 Prefer duplication over the wrong abstraction — duplication is local and cheap to undo. Wait for the third occurrence before generalizing
-Add no extension point, parameter, or layer for a requirement that does not yet exist
 Delete an abstraction that has exactly one caller and no prospect of a second
 
 ## Comments
+These rules govern the comments inside the unit under change; the `comment-sweeper` agent owns a sweep of existing comments across a scope
 Comment why, not what. If the what is unclear, fix the code — a block that needs a comment to explain what it does wants extraction, with the name as the comment
-Documentation that restates the signature is noise; document the contract or write none
 Document invariants, preconditions, units, and resource ownership
-Prefer executable documentation — types, assertions, tests — over prose that can go stale silently
-Remove commented-out code; version control is the archive
 
 ## Testability
 Write code whose tests need no mocks: pure cores, injected dependencies, deterministic time and randomness
@@ -111,13 +107,10 @@ A hard-to-test unit is a design report, not a testing problem
 Every branch must be reachable by a test; unreachable branches are dead or wrongly guarded
 
 ## Concurrency
-Never share mutable state across threads; communicate through queues, messages, or transactions
 Thread-safety is an explicit, documented property of a type, never an assumption
 Keep critical sections short and free of calls into unknown code
-Never rely on timing, sleeps, or execution order for correctness
 
 ## Performance
-Measure before optimizing; never act on intuition about hot paths
 Fix algorithmic complexity and I/O patterns before constant factors
 Never obscure code for an unmeasured gain. Where optimized code is unavoidable, isolate it and state the semantics it preserves
 
@@ -130,6 +123,7 @@ Never present a stub as an implementation: unimplemented means the code fails lo
 ## Change hygiene
 Find every place the change reaches before editing: callers, tests, fixtures, config, exports. Leave none silently broken; update it or report it
 Name in the report any persisted data or secret the change can destroy or expose
+Never write a credential, token, connection string, or personal data into source, a log line, an error message, or a test fixture
 Keep refactoring changes separate from behavior changes
 Delete dead code rather than disabling it
 Make each change reviewable on its own: a diff that cannot be read is a diff that is not reviewed
