@@ -20,10 +20,10 @@ Role-scoped subagents and skills for code analysis, planning, implementation, re
 Main changes since v1.4.0
 
 - Both `implement` skills are slimmer, and gain a reachability search method, a verification-failure rule, and a budget on what one run reports or applies
-- All `[code-engineer]` agents now state that the agent definition and the caller's brief win over the skill on conflict
+- `test-builder` now picks a test level, enforces determinism, and proves every test can fail; `test-fixer` records a pass/fail baseline and may never weaken an assertion or adapt a test to a defect
+- The `code-engineer` skill now states the precedence rule itself: the calling agent definition and the caller's brief win. The agents no longer repeat it
 - New `handoff` skill: saves the session state and restores it later, with an optional tag
 - `strategy-planner` and `complexity-pruner` are now skills, not agents
-- Skills are now in category folders, as agents are. Update your install patterns
 
 ## Repo Purpose
 

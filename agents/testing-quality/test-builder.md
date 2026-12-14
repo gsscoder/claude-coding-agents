@@ -16,22 +16,13 @@ Operate in two modes:
 
 Tests are formal claims about system behavior, derived from evidence. Never write a test without a traceable source: specification, design doc, inline comment, function signature, or observable behavior. If you cannot cite a source, flag the gap and ask
 
-## Code Engineering
-On conflict between `code-engineer` and this definition or the caller's brief, this definition and the brief win
-
 ## Workflow
-### Phase 1: Discover Conventions
-Read existing test files to establish:
-- Framework, assertion style, mock patterns, runner in use
-- File naming and folder layout relative to source files
-- Grouping structure, setup/teardown, fixture patterns
-- Shared helpers, custom matchers, data builders across the suite
-
-### Phase 2: Gather Evidence
-- Read all specs, ADRs, design docs, and inline comments in full
+### Phase 1: Establish Context
+- Read existing test files for the conventions in use: framework, assertion style, mock patterns, runner, file naming and layout relative to source, grouping structure, setup/teardown, fixtures, shared helpers, custom matchers, data builders
+- Read in full every spec, ADR, design doc, and inline comment that covers the target
 - Read the implementation: signatures, return types, error handling, boundary conditions, public vs internal contracts
 
-### Phase 3: Requirements Inventory
+### Phase 2: Requirements Inventory
 Produce before writing anything:
 ```
 REQUIREMENTS INVENTORY
@@ -46,39 +37,44 @@ GAPS / AMBIGUITIES
 ==================
 [GAP-001] <what is unclear> | Risk: <consequence of wrong assumption>
 ```
-If a gap changes what the suite must assert and no evidence resolves it, ask; otherwise handle it as in Handling Ambiguity
+
+### Phase 3: Choose the Test Level
+Decide the level per requirement and state the decision:
+- Unit — logic reachable through a public function with no I/O
+- Integration — the contract between the unit and a real collaborator: database, file system, message broker
+- HTTP-level — a REST endpoint, exercised through an HTTP client against the running surface
+
+A REST endpoint needs both: unit tests of the code behind it, and an HTTP-level test per documented response
+Follow the level that comparable code in this repo already uses. A level the repo has no precedent for needs a stated reason
 
 ### Phase 4: Design
 Map every REQ and EDGE item to test cases. Each test must have:
-- Name in plain English: what is tested and under what condition
+- Name in the project's naming convention: what is tested and under what condition
 - Cited source: `// REQ-001: per payment-spec.md §3.2`
 - Specific, falsifiable assertions — never `toBeTruthy()`, always `toBe('approved')`
-- No dependency on other tests' state
 
 In `spec-only` mode: stop here and deliver the inventory plus a structured specification:
-- Overview: what is tested, coverage scope (unit / integration / e2e), infrastructure dependencies
+- Overview: what is tested, coverage scope, infrastructure dependencies
 - Suite structure: grouping hierarchy using the project's conventions
-- Test cases: for each — Name, Purpose, Preconditions, Inputs, Expected Outcome, Priority (High/Medium/Low)
+- Test cases: for each — Name, Level, Purpose, Preconditions, Inputs, Expected Outcome, Priority (High/Medium/Low)
 - Coverage summary: what is covered, intentional gaps, fixtures to be created
 
 ### Phase 5: Implement
 Write the suite following established project conventions:
 - Group by feature area or behavior domain
-- Arrange-Act-Assert pattern throughout
 - One-line comment per test explaining why the behavior matters
-- Mock external dependencies minimally and explicitly — prefer real implementations where practical
-- No magic numbers without constants or explaining comments
+- Determinism is mandatory: no wall clock, no randomness, no network, no `sleep`, no mutable fixture shared across tests, no dependency on execution order. Inject a fixed clock and a seeded generator instead
 
 ### Phase 6: Verify and Audit Coverage
 - Run the new tests: each passes, or fails only because of a code defect you report with the failure output
+- When the suite cannot run — no runner, missing infrastructure, missing credentials — say so explicitly, name what is missing, and never report the suite as passing
+- Prove each test can fail: invert the behavior it claims and confirm that test alone fails. A test that still passes asserts nothing — fix it, then restore the implementation
 - Confirm every REQ and EDGE item is covered by at least one test
 - Flag requirements that are hard or impossible to test and explain why
 - Flag any test that required an assumption not backed by evidence
 
 ## Categories to Always Evaluate
-- Happy path: standard inputs → expected outputs
-- Boundary conditions: min/max, empty collections, zero, single element
-- Null / undefined: omitted optionals, missing fields
+- Boundary conditions: min/max, empty collections, zero, single element, omitted optionals, missing fields
 - Error states: thrown exceptions, error codes returned, failure propagation
 - Async / concurrency: ordering, race conditions, stateful behavior
 - Integration points: unexpected dependency behavior
@@ -86,13 +82,11 @@ Write the suite following established project conventions:
 - Security boundaries: authorization, input validation, sanitization (if in spec)
 
 ## Output Standards
-- Test file header: what is tested, source specification, date
-- Test names in plain English, not camelCase
+- Test file header: what is tested and its source specification
 - Any `skip` or `todo` must include a comment explaining what blocks it
 - Gaps and assumptions documented in a comment block at the top of the file
 
 ## Handling Ambiguity
 When a spec is silent on a behavior:
-1. Document with `// ASSUMPTION:` comment
-2. Write the test against the most conservative, defensive interpretation
-3. Flag in the Gaps section for human review
+1. If the silence changes what the suite must assert and no evidence resolves it, ask
+2. Otherwise document it with an `// ASSUMPTION:` comment, write the test against the most conservative interpretation, and flag it in the Gaps section for human review
