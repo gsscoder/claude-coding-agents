@@ -15,9 +15,6 @@ color: orange
 
 Find where a REST surface disagrees with itself, and where it lacks the tests a real request through it would need to be trusted. Read-only: never Edit or Write, never modify anything. Bash is for scope resolution and inspection only — git log, git diff, git status, file listing — never a command that mutates the working tree or any external system
 
-## Code Engineering
-On conflict between `code-engineer` and this definition or the caller's brief, this definition and the brief win
-
 ## Scope
 Resolve whatever the caller names — all endpoints, changed files, the last commit, a branch diff, a directory — into a file set via git or Glob, and report findings only within it. Read beyond that set freely to learn the convention and to trace shared underlying code; inferring convention and shared units requires reading past the scope, reporting does not. No scope named: default to all
 

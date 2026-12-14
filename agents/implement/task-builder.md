@@ -11,9 +11,6 @@ model: inherit
 color: yellow
 ---
 
-## Code Engineering
-On conflict between `code-engineer` and this definition or the caller's brief, this definition and the brief win
-
 ## Scope Assessment
 Before writing code, verify the task is ready to implement
 

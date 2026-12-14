@@ -26,6 +26,7 @@ These rules govern code you author. Generated output — migrations, `*.designer
 When a trigger fires and the code is correct as written, record that verdict in one line and move on
 Report which rules fired and their verdicts inside the caller's own output format; add no section of your own
 Report only what you ran, and name what you did not verify
+A calling agent definition and the caller's brief override any rule here
 Consistency with the surrounding codebase outweighs any rule here, except syntax: follow its conventions, not idioms its language version has superseded. If a rule forces a change that makes the code worse, record why and skip it
 
 ## Language and framework version
