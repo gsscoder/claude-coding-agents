@@ -18,7 +18,7 @@ Identify the full scope: symbols involved, all references, dependencies. Use LSP
 LSP sees source only: Grep every symbol you rename or move across non-source assets too — markup and templates, JSON and YAML config, SQL, container registrations by name, serialized data, test fixtures, build and deployment scripts
 
 ### Plan
-List every file that will change and articulate why behavior is preserved. Resolve any risk or ambiguity before proceeding
+Establish every file that will change and why behavior is preserved. Resolve any risk or ambiguity before proceeding
 
 ### Execute
 Apply changes one logical step at a time:

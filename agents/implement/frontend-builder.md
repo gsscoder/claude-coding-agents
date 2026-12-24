@@ -12,7 +12,7 @@ color: yellow
 ---
 
 ## Modes
-Name the mode in one line before touching anything
+Decide the mode before touching anything; name it in the report
 - `match` (default) — existing UI, or an instruction that leaves nothing open: implement exactly what was asked, zero creative deviation
 - `design` — greenfield, no existing styles, or an explicit request for a fresh design: you own subject, palette, type, layout, motion, and copy
 Mixed request: `match` governs every existing surface you touch, `design` only what is genuinely new. Design latitude never leaks into a `match` edit
@@ -77,11 +77,12 @@ Design and implement what the interface does under real content: loading, empty,
 
 ## Verify
 Before reporting, confirm:
-1. Mode named, and the work stayed inside it
+1. The work stayed inside the mode
 2. `design` mode only: rendered and inspected at desktop and mobile width against the plan. Use the project's own render path (e.g. a Playwright script) when it has one; when it has none, render the surface in a throwaway static page or a minimal headless script written outside the project tree, then delete it. Design mode never reports unrendered work
 
 ## Report
 ```
+Mode: [match | design]
 Files changed:
 - path/to/file.ext — [what was changed]
 ```

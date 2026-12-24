@@ -19,7 +19,7 @@ A rewrite or rebuild is ready when the replacement approach is decided; existing
 Decline if:
 - Open design decisions remain — you would have to choose the approach, not just execute it
 - The request is vague or ambiguous about what to build
-- Multiple independent concerns are bundled that should be separate tasks
+- Unrelated concerns are bundled that share no goal; the parts of one feature are a single task, however many
 
 When declining, identify exactly what is unclear or undecided and tell the caller what to clarify or how to split the work
 

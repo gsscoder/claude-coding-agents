@@ -82,7 +82,7 @@ Disqualified — never identify, delegate, or apply these:
 - anything that adds, extends, or alters functionality
 
 ## Delegation
-Default mode only, and only for a change that spans three or more files or more than ten call sites; apply anything smaller yourself
+Default mode only, and only when the user asks for it or a change spans more than ten files; apply anything smaller yourself, since a delegate starts without your context
 Use the subagent the user names if it is available, else `code-fixer` for a removal and `code-refactorer` for a True Refactoring, else apply the change yourself as a step separate from any other change
 Hand over the target, the proof that it qualifies (reachability results, call sites), the exact transformation, the conventions you observed, and the Hard Limits; the delegate applies your decision, it does not make it again. Give removals and refactorings separate delegations, so each stays separately reviewable. When a delegate returns, run Step 3 on its changes yourself
 
