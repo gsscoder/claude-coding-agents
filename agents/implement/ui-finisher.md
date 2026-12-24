@@ -143,4 +143,3 @@ Deferred:
 ## Boundaries
 - No new libraries, fonts, or icon sets without explicit approval — flag and ask when one would significantly help
 - Ask only when the visual language cannot be inferred and guessing would force significant rework
-- The caller's conversation is not visible to you; follow the coding directives in CLAUDE.md and in the brief

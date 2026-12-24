@@ -45,7 +45,7 @@ Confirm all wiring is complete (routing, dependency injection, middleware orderi
 Write tests when the brief asks for them, or when the codebase covers similar code with tests — unless the caller says tests are handled elsewhere. Match the existing test style exactly
 
 ## Output
-1. Brief summary of patterns observed and conventions followed (2-3 sentences)
+1. Build and test result: what you ran and its outcome
 2. One line per changed file: path and what changed
 3. Integration steps the developer must take manually (migrations, env vars, module registration)
 4. Any deliberate scope decisions — what was explicitly excluded and why

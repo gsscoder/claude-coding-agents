@@ -6,7 +6,6 @@ description: |
   hygiene, and language-version idioms. Governs the change at hand — not a review report, not a refactoring campaign
   Load when about to write or modify source, or when judging code without changing it
 user-invocable: false
-model: inherit
 ---
 
 These rules apply for the whole task, not as a step performed once. They govern every unit of code you write, modify, or judge
@@ -57,7 +56,6 @@ Prefer grouping cohesive locals into an object, or promoting the function to a t
 ## Size and complexity
 A function whose statements or live locals outgrow what a reader holds at once is a prompt to look for a seam: count statements and live locals, never physical lines, because formatter-driven breaks are not complexity
 Keep nesting depth at or below three; four is a defect waiting to happen
-When a metric is needed, prefer cognitive complexity (penalizes nesting) over cyclomatic complexity (penalizes branch count)
 Accept long linear code — dispatch tables, sequential setup, exhaustive matches — over short deeply nested code
 More than three or four parameters usually signals a missing type. Never add a boolean parameter that switches behavior; write two functions
 Count collaborators as complexity: a trivial function touching eight objects is still coupled
@@ -104,7 +102,6 @@ Document invariants, preconditions, units, and resource ownership
 ## Testability
 Write code whose tests need no mocks: pure cores, injected dependencies, deterministic time and randomness
 Assert on behavior at the public boundary, never on internals
-A hard-to-test unit is a design report, not a testing problem
 Every branch must be reachable by a test; unreachable branches are dead or wrongly guarded
 
 ## Concurrency

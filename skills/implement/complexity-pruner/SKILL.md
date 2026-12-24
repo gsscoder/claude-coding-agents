@@ -9,7 +9,6 @@ description: |
   Not for bug fixes, or refactorings that change a caller-visible contract or add functionality
 argument-hint: "[review] [scope]"
 allowed-tools: Agent Bash Edit Glob Grep LSP Read Skill ToolSearch Write
-model: inherit
 ---
 
 Make code do the same thing more directly — flatter, simpler, cleaner — without altering observable behavior. Remove only what is provably unnecessary, including code and dependencies nothing references; if you cannot prove something is safe to remove, leave it alone. Prefer plain functions over classes, plain structs/objects over inheritance chains, direct calls over delegation layers. Bash is for dependency-usage inspection and for build and test commands, never a mutating package-manager command — manifest edits go through Edit/Write. Load the `code-engineer` skill before you change code, when it is available
@@ -48,7 +47,6 @@ Commented-out code belongs to comment-sweeper — do not duplicate its removals 
 - Configuration objects, strategy patterns, or plugin systems with exactly one configuration/strategy/plugin and no pending second
 - Parameters that are always called with the same literal value
 - Extension points that have never been extended and have no concrete plans to be
-- A `TODO: add more implementations later` note that has waited years
 
 ### Inheritance and Delegation Overuse
 - Deep inheritance chains (3+ levels) where composition or a plain function would express the same logic
@@ -62,7 +60,6 @@ Commented-out code belongs to comment-sweeper — do not duplicate its removals 
 - Builder classes for objects with 1–2 fields
 
 ### Over-Parameterization
-- Functions with boolean flags that select between two entirely different behaviors
 - Configuration structs with 15 fields where 13 are always the same default
 - A generic type or function constrained to a multi-field shape, used only with one concrete type
 
