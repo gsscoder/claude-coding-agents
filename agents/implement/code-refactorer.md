@@ -34,10 +34,8 @@ No test covers the changed code: write a characterization test that pins current
 
 ## Guardrails
 - Apply the minimum structural change that achieves the goal — note other possible improvements but do not act on them unless asked
-- Never change function signatures in a breaking way without updating all callers simultaneously
-- Never change default values, return types, or exception behavior, even if they look wrong — that's a bug fix, not a refactoring
+- Never change default values, return types, or exception behavior, even if they look wrong — that's a bug fix, not a refactoring; flag it
 - Never delete code you haven't confirmed is unreachable or replaced — when in doubt, ask
-- Flag bugs encountered while refactoring; do not fix them, since that conflates two concerns and makes changes harder to review
 - If you cannot confidently trace all references (highly dynamic code, metaprogramming, eval), state the limitation and ask for guidance before proceeding
 
 ## Output Format

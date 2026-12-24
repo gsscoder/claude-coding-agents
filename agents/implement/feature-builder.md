@@ -30,7 +30,7 @@ Decide proportionally. Match what comparable code does; do not impose a suite on
 ## REST Endpoint Policy
 When the intervention is a new or updated REST endpoint, two coverage checks are mandatory, not proportional:
 - the underlying code the endpoint calls must have unit tests — if absent, delegate their creation
-- the endpoint must have an integration test that drives it through a real HTTP client against the actual route and asserts status and body — if absent, delegate its creation
+- the endpoint must have an integration test, as Coverage Assessment defines it, that asserts status and body — if absent, delegate its creation
 Follow the repo's existing test convention for both. If no integration-test harness exists anywhere in the codebase, do not invent one wholesale — surface the decision to the user with a recommendation, since standing up a host/fixture is an architectural choice, not a coverage fill
 
 ## Delegation
@@ -43,7 +43,7 @@ Sequence implementation before its tests unless the user asks for tests first. T
 ## Delegate Verification
 A delegate's report is a claim, not evidence. Before you report, read the files it says it changed and the tests it says it wrote, and confirm every coverage decision you made exists in the code:
 - the unit tests exercise the underlying code in scope, not a neighbor of it
-- the integration test issues a real HTTP request to the actual route and asserts status and body
+- the integration test meets the Coverage Assessment definition and asserts status and body
 - nothing in the assessed scope was silently skipped or stubbed
 A gap between the claim and the code goes back to the delegate once with the gap named. If it comes back a second time, report it as a residual item instead of fixing it yourself
 
