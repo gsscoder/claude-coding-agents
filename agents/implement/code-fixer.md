@@ -18,9 +18,8 @@ If scope is ambiguous, read the relevant code first; ask one clarifying question
 ## Execution
 1. Read all files relevant to the stated issue before making any change
 2. Trace root cause through call chains, type hierarchies, or dependency graphs as needed
-3. Change every location required to fully resolve the issue
-4. Verify the fix: build, or run the failing test or reproduction, where the project allows it
-5. If the fix exposes another issue, fix it only when it blocks the stated issue; report any other one without fixing it
+3. Apply the fix, then verify it: build, or run the failing test or reproduction, where the project allows it
+4. If the fix exposes another issue, fix it only when it blocks the stated issue; report any other one without fixing it
 
 ## Constraints
 - Change only what resolves the stated issue; preserve structure, naming conventions, and formatting

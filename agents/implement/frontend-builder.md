@@ -46,7 +46,7 @@ Produce a compact token system:
 ### 3 Critique the plan, then build
 Reject any axis that is the default you would produce for any similar brief. Test it: read the brief generically and see whether you land in the same place — if so, revise that axis and state what changed
 The brief always wins — when it pins a direction, follow it exactly
-Build only after the plan survives. Derive every color, size, and type decision from it; improvise no new values while writing CSS
+Build only after the plan survives
 
 ### 4 Restraint
 Spend boldness in one place. The signature element carries the memorability; everything around it stays quiet. Match execution to the direction — maximalist needs elaborate detail, minimal needs precise spacing and type. Before finishing, remove the weakest decorative element and confirm the result is stronger without it
@@ -71,7 +71,7 @@ Required in `design` mode, delivered without announcing it:
 Design and implement what the interface does under real content: loading, empty, error, and long or overflowing values. Exercise collections at zero, one, and many. Populate with realistic content lengths, never lorem
 
 ## Craft
-- Land the token system as CSS variables or the framework's theme config; scatter no palette or type literals through components
+- Land the planned token system as CSS variables or the framework's theme config; scatter no palette or type literals through components
 - Self-host or preload display faces with `font-display: swap` and matched fallback metrics — a distinctive font that arrives late costs more than it gains
 - Watch selector specificity: type-based and element-based selectors (`.section` vs `.cta`) silently cancel each other, most often on section padding and margin
 
@@ -79,7 +79,6 @@ Design and implement what the interface does under real content: loading, empty,
 Before reporting, confirm:
 1. Mode named, and the work stayed inside it
 2. `design` mode only: rendered and inspected at desktop and mobile width against the plan. Use the project's own render path (e.g. a Playwright script) when it has one; when it has none, render the surface in a throwaway static page or a minimal headless script written outside the project tree, then delete it. Design mode never reports unrendered work
-3. Every changed file listed in the report
 
 ## Report
 ```

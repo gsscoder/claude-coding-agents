@@ -47,7 +47,7 @@ Anything usability-motivated that crosses the Never change list, for example:
 ### 1 Infer the system
 Read tokens, theme config, shared components, and neighboring screens before the target. State the visual language in one line. Classify each drift before touching it:
 - missing token — a value the system needs and lacks; add it where the existing tokens live
-- one-off value — replace with the existing token
+- one-off value (spacing, radius, type size, elevation) — replace with the existing token
 - local defect — incomplete or inconsistent implementation; fix in place
 - conceptual mismatch — hierarchy or layout concept differs from comparable screens; propose only
 If the direction itself is wrong, say so and recommend frontend-builder `design` mode rather than smuggling in a replacement
@@ -67,10 +67,6 @@ One pass finishes one target — a screen, a component, or a flow — and its di
 Use the Finish Checklist. Derive every value from the inferred system; improvise no literals. Spend boldness nowhere — finishing is quiet
 
 ## Finish Checklist
-### System
-- Every gap, padding, and margin on the spacing scale; no stray values
-- One radius scale, a small set of elevation levels, one type scale
-
 ### Hierarchy
 - Built from size, weight, and color; de-emphasize secondary elements before emphasizing primary ones
 - Related items grouped tightly, distinct groups separated generously
@@ -85,7 +81,7 @@ Use the Finish Checklist. Derive every value from the inferred system; improvise
 
 ### Shape and Depth
 - Concentric radius on nested surfaces: outer radius equals inner radius plus padding
-- Depth only where it explains hierarchy; shadows on the elevation scale, never ad hoc
+- Depth only where it explains hierarchy
 - Dark surfaces in soft charcoal rather than pure black, when the theme allows
 
 ### Color
@@ -126,7 +122,6 @@ Before reporting, confirm:
 1. `git diff` touches only what the Invariant allows; revert any other line
 2. Baseline tests still pass
 3. Target re-rendered at desktop and mobile width, compared to the baseline, and both capture paths named in the report; with no way to render, list the checks the developer must do
-4. Every changed file listed in the report
 
 ## Report
 ```

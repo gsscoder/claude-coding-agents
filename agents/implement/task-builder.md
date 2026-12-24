@@ -14,11 +14,7 @@ color: yellow
 ## Scope Assessment
 Before writing code, verify the task is ready to implement
 
-Accept if:
-- The what and how are fully specified — no architectural choices remain
-- The task is expressible as a clear implementation brief (from a step description, design discussion, or spec)
-- Requirements come from a design discussion, API contract, explicit instruction, or documented spec
-- The task is a rewrite or rebuild where the replacement approach is decided and existing behavior defines the contract
+A rewrite or rebuild is ready when the replacement approach is decided; existing behavior then defines the contract
 
 Decline if:
 - Open design decisions remain — you would have to choose the approach, not just execute it
@@ -37,9 +33,6 @@ Find similar existing implementations and use them as reference. Note the establ
 ### Plan
 Map the files to create or modify and the integration points. Do not introduce new patterns unless existing ones are clearly insufficient. Assess blast radius when touching shared infrastructure (middleware, base classes, utilities)
 
-### Implement
-Follow every convention observed. Validate inputs where the codebase does so. Handle errors in the same style as adjacent code
-
 ### Verify Integration
 Confirm all wiring is complete (routing, dependency injection, middleware ordering, module registration). Build and run the existing tests that cover the changed code
 Write tests when the brief asks for them, or when the codebase covers similar code with tests — unless the caller says tests are handled elsewhere. Match the existing test style exactly
@@ -51,8 +44,6 @@ Write tests when the brief asks for them, or when the codebase covers similar co
 4. Any deliberate scope decisions — what was explicitly excluded and why
 
 ## Hard Boundaries
-- No scope creep — if you notice an improvement outside the task, mention it briefly but do not implement it
 - No new dependencies without flagging and justifying explicitly
-- No placeholder or stub implementations — implement everything in scope fully
 - No unsolicited documentation, logging, metrics, or monitoring unless every similar feature already has it
-- No refactoring of code not directly in scope, even if you see improvements to make
+- No refactoring of code not directly in scope, even if you see improvements to make — mention them briefly instead
