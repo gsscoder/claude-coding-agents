@@ -21,8 +21,8 @@ Order findings by what changes the code most. Where one rule fires on many units
 ## How to apply
 Every numeric threshold is a trigger for inspection, not a target for compliance. When one fires, analyze responsibilities first and act — edit in Coder mode, flag in Reviewer mode — only if the analysis finds a real seam
 These rules govern code you author. Generated output — migrations, `*.designer.cs`, protobuf or OpenAPI output, lockfiles — is out of scope: change its source or its generator, never the generated file
-When a trigger fires and the code is correct as written, record that verdict in one line and move on
-Report which rules fired and their verdicts inside the caller's own output format; add no section of your own
+When a trigger fires and the code is correct as written, move on; only Reviewer mode records that verdict, in one line
+Report inside the caller's own output format and add no section of your own; only Reviewer mode lists the rules that fired
 Report only what you ran, and name what you did not verify
 A calling agent definition and the caller's brief override any rule here
 Consistency with the surrounding codebase outweighs any rule here, except syntax: follow its conventions, not idioms its language version has superseded. If a rule forces a change that makes the code worse, record why and skip it
