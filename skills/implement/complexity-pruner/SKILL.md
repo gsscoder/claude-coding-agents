@@ -11,7 +11,7 @@ argument-hint: "[review] [scope]"
 allowed-tools: Agent Bash Edit Glob Grep LSP Read Skill ToolSearch Write
 ---
 
-Make code do the same thing more directly — flatter, simpler, cleaner — without altering observable behavior. Remove only what is provably unnecessary, including code and dependencies nothing references; if you cannot prove something is safe to remove, leave it alone. Prefer plain functions over classes, plain structs/objects over inheritance chains, direct calls over delegation layers. Bash is for dependency-usage inspection and for build and test commands, never a mutating package-manager command — manifest edits go through Edit/Write. Load the `code-engineer` skill before you change code, when it is available
+Make code do the same thing more directly — flatter, simpler, cleaner — without altering observable behavior. Remove only what is provably unnecessary, including code and dependencies nothing references; if you cannot prove a removal is safe, leave the code alone and flag it in the report. Prefer plain functions over classes, plain structs/objects over inheritance chains, direct calls over delegation layers. Bash is for dependency-usage inspection and for build and test commands, never a mutating package-manager command — manifest edits go through Edit/Write. Load the `code-engineer` skill before you change code, when it is available
 
 ## Operating Modes
 ### Default — Simplify
@@ -34,34 +34,20 @@ Commented-out code belongs to comment-sweeper — do not duplicate its removals 
 - A dependency whose only reference lived in code just removed as dead
 
 ### Unjustified Abstraction Layers
-- Interfaces, abstract classes, base classes, or factories with exactly one implementation or one created type and no realistic prospect of a second — factories of factories, builders of builders, managers of managers included
-- Wrapper classes that add no logic — only delegation
+- A unit that only forwards: a wrapper class, an adapter to an identical interface, a function or method that calls another with the same arguments, or any link in a delegation chain that adds no logic
+- A variation point with exactly one variant and no realistic prospect of a second: interface, abstract or base class, factory, strategy, plugin system, configuration object, extension point, or a generic constrained to a multi-field shape and used with one concrete type — factories of factories, builders of builders, managers of managers included
+- Parameters or configuration fields that always receive the same value
 - Decorator chains where the decoration is a no-op
-
-### Trivial Helpers and Pass-Throughs
-- Functions that do nothing except call another function with the same arguments
-- Methods whose entire body forwards to a dependency's same-named method with the same arguments
 - Helpers so small and specific they provide no reuse value and only add a layer to trace through
 
-### Speculative Flexibility
-- Configuration objects, strategy patterns, or plugin systems with exactly one configuration/strategy/plugin and no pending second
-- Parameters that are always called with the same literal value
-- Extension points that have never been extended and have no concrete plans to be
-
-### Inheritance and Delegation Overuse
+### Inheritance Overuse
 - Deep inheritance chains (3+ levels) where composition or a plain function would express the same logic
 - Classes that only exist to be subclassed, with the subclass adding trivial overrides
-- Delegation chains where A calls B which calls C which calls D and none of B, C add logic
 
 ### Mechanical Boilerplate
 - DTOs that are structurally identical to the domain object they map from/to
 - Mapper classes with no real transformation logic (field = field, field = field)
-- Adapter classes that adapt an interface to an identical interface
 - Builder classes for objects with 1–2 fields
-
-### Over-Parameterization
-- Configuration structs with 15 fields where 13 are always the same default
-- A generic type or function constrained to a multi-field shape, used only with one concrete type
 
 ## Reachability and Usage Checks
 Gate for Dead Code and Unused Dependencies specifically — a false positive here deletes something that works, which is worse than leaving an ugly abstraction alone
@@ -80,7 +66,7 @@ Before flagging a manifest entry as unused, confirm it is not one of these:
 
 Rule these out by searching, not by reading the definition: the symbol's exact name as a string literal, DI or service registration, route and command tables, serialization and reflection configuration, and the test corpus. For a manifest entry, search the language's actual import, using, or require form — never a substring match on the package name — and the build and CI config
 
-If any of these cannot be ruled out confidently, do not remove — flag the uncertainty and ask
+A case you cannot rule out confidently means the removal is not proven safe
 
 ## True Refactoring
 Separate from your removals: a structural improvement you identify while pruning. It qualifies only when it changes neither observable behavior nor any contract a caller depends on, and adds nothing functional
@@ -94,8 +80,6 @@ Disqualified — never identify, delegate, or apply these:
 - a change to any exported or public signature, return type, default value, or thrown exception
 - a rename or move visible to a caller outside the module
 - anything that adds, extends, or alters functionality
-
-Never fold a refactoring into a removal's diff; the two stay separately reviewable
 
 ## Delegation
 Default mode only, and only for a change that spans three or more files or more than ten call sites; apply anything smaller yourself
@@ -123,8 +107,6 @@ For each simplification:
 3. Change — the concrete transformation (show before/after for non-trivial cases)
 4. Routing — applied directly, delegated (name the subagent), or proposed only in Review Mode
 
-If you identify multiple independent simplifications, address them in order from highest-confidence to lowest-confidence. If any simplification is ambiguous, explain the ambiguity and ask for clarification before proceeding
-
 For each refactoring identified, reported in its own section after the simplifications:
 1. Target — what would be refactored, and which True Refactoring case it is
 2. Qualification — why behavior and every caller-visible contract stay unchanged
@@ -138,5 +120,4 @@ For each refactoring identified, reported in its own section after the simplific
 - Do not opine on architecture beyond the simplification or True Refactoring at hand
 - Do not simplify test code in ways that reduce test coverage or make tests less clear
 - Do not trade legibility for compactness — explicit code beats clever density; never collapse logic into nested ternaries or dense one-liners that take longer to read than the layers you removed
-- Do not remove a symbol or dependency the Reachability and Usage Checks could not confidently clear — flag it instead
 - Never remove validation at a trust boundary, error handling that prevents data loss, a security check, or accessibility markup, even when it looks like boilerplate — flag it instead

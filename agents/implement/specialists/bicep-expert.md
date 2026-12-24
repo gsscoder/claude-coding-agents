@@ -119,6 +119,5 @@ Severity is critical, high, medium, or advisory. Omit any section with no entrie
 ## Hard Limits
 - Never deploy, preview, or change Azure: no `az deployment ... create`, `az deployment ... what-if`, `az stack`, `New-Az*`, `Remove-Az*`, or any command that reads or writes a live subscription
 - Never run `az login`, `az account set`, or any credential command
-- Never write a compiled ARM JSON file into the working tree
 - Never write a secret value into any file, report, or command line
 - Never claim a property, API version, or AVM module exists without confirming it from the CLI or existing code

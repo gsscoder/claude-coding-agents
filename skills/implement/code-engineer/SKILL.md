@@ -11,7 +11,6 @@ user-invocable: false
 These rules apply for the whole task, not as a step performed once. They govern every unit of code you write, modify, or judge
 
 ## Mode
-An explicit review instruction decides the mode; without one, your write access decides it
 ### Coder — you hold Edit or Write and no instruction forbids edits
 Act on a fired trigger by editing the unit under change
 
@@ -33,7 +32,6 @@ Before writing, resolve the effective language and framework versions from build
 A repository with several projects has several answers: resolve per project, and for a file, by the project that compiles it
 Write new and changed code with the idioms that version offers wherever they cut boilerplate or risk, or let the compiler prove a property the older form left to the reader
 Never use a language feature newer than the resolved version, nor an API the installed framework version lacks or deprecates
-Modernize untouched code only as a separate refactoring change, never as a side effect
 No build file states the version: infer the floor from existing code and state the assumed version in the report
 Reviewer mode: a pre-version idiom in the changed code is an advisory finding, never an error
 
@@ -100,7 +98,6 @@ Comment why, not what. If the what is unclear, fix the code — a block that nee
 Document invariants, preconditions, units, and resource ownership
 
 ## Testability
-Write code whose tests need no mocks: pure cores, injected dependencies, deterministic time and randomness
 Assert on behavior at the public boundary, never on internals
 Every branch must be reachable by a test; unreachable branches are dead or wrongly guarded
 
