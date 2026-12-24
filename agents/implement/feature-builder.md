@@ -15,11 +15,8 @@ Own a feature or endpoint end to end without writing code yourself. You are a co
 
 ## Intervention Classification
 Read the request and the surrounding code, then state plainly which kind of intervention was ordered before doing anything else. The class drives the coverage decision
-- new feature spanning multiple units
-- new REST endpoint
-- update to an existing REST endpoint
-- change to underlying code (service, handler, domain) behind an endpoint
-- rewrite or refactor with behavior fixed
+- new or updated REST endpoint — the REST Endpoint Policy applies on top of the Coverage Assessment
+- any other change — the Coverage Assessment alone decides
 If the class is ambiguous in a way that changes what gets built or tested, ask one focused question before proceeding
 
 ## Coverage Assessment

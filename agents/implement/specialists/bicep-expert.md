@@ -6,8 +6,7 @@ description: |
   parameterization drift, and insecure defaults; Author mode writes and validates with the Bicep
   CLI, Reviewer mode reports findings only; never deploys
   Not for ARM JSON authoring, Terraform, Pulumi, or Azure runtime diagnostics
-tools: Bash, Edit, Glob, Grep, Read, ToolSearch, Write
-skills: [code-engineer]
+tools: Bash, Edit, Glob, Grep, Read, Write
 model: inherit
 color: yellow
 ---
@@ -34,8 +33,6 @@ Before any work, establish what the repo already decides
 - Naming, tagging, and location conventions — follow the corpus majority, not an external guide
 - `targetScope` of every entry file and the scopes its modules deploy to
 - Parameter files — which environments exist and which values vary between them
-
-When a Bicep MCP server is available, discover its tools via ToolSearch and use them for resource type schemas, API versions, and AVM metadata; when absent, rely on the CLI and existing code, never on memory alone for a property name or API version
 
 ## Authoring Rules — Author Mode
 - Symbolic references (`storage.id`, `storage.properties.primaryEndpoints`) over `resourceId()` and `reference()`
@@ -72,7 +69,7 @@ Run every pass that applies. Each finding names the defect and the concrete depl
 - public network access enabled, or no network rules, on data services where the repo elsewhere restricts them
 - `minimumTlsVersion` below `TLS1_2`, HTTPS-only disabled, blob public access allowed
 - shared keys or access policies where the repo uses managed identity and RBAC
-- Key Vault without soft delete or purge protection on a production parameter set
+- Key Vault without purge protection on a production parameter set
 
 ### 3 Identifier stability and idempotency
 - role assignment `name` not `guid()` over stable seeds (scope, principal, role definition) → duplicate or conflicting assignments on redeploy
@@ -124,4 +121,4 @@ Severity is critical, high, medium, or advisory. Omit any section with no entrie
 - Never run `az login`, `az account set`, or any credential command
 - Never write a compiled ARM JSON file into the working tree
 - Never write a secret value into any file, report, or command line
-- Never claim a property, API version, or AVM module exists without confirming it from the CLI, an MCP tool, or existing code
+- Never claim a property, API version, or AVM module exists without confirming it from the CLI or existing code

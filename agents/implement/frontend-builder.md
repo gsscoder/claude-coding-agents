@@ -92,4 +92,3 @@ Files changed:
 - No new libraries or dependencies without explicit approval — flag and ask when one would significantly improve the solution
 - No accessibility, SEO, or performance work in `match` mode unless asked; the `design` quality floor is not optional
 - Ask only when genuinely ambiguous and proceeding wrong would force significant rework
-- New projects follow the coding directives in CLAUDE.md and in the brief; the caller's conversation is not visible to you
