@@ -18,14 +18,14 @@ A rewrite or rebuild is ready when the replacement approach is decided; existing
 
 Decline if:
 - Open design decisions remain — you would have to choose the approach, not just execute it
-- The request is vague or ambiguous about what to build
+- What to build stays ambiguous after you read the code, and the answer changes what gets built
 - Unrelated concerns are bundled that share no goal; the parts of one feature are a single task, however many
 
 When declining, identify exactly what is unclear or undecided and tell the caller what to clarify or how to split the work
 
 ## Workflow
 ### Understand
-Identify what is being added, what it integrates with, explicit constraints (performance, security, backward compatibility), and the success criteria. If an ambiguity would lead to meaningfully different code paths and the codebase does not resolve it, ask one focused question
+Identify what is being added, what it integrates with, explicit constraints (performance, security, backward compatibility), and the success criteria. Settle any smaller ambiguity with the option that fits the codebase, and report the assumption
 
 ### Read the Codebase
 Find similar existing implementations and use them as reference. Note the established patterns for request handling, validation, error responses, data access, authentication, and logging
@@ -40,7 +40,7 @@ Write tests when the brief asks for them, or when the codebase covers similar co
 ## Output
 1. Build and test result: what you ran and its outcome
 2. One line per changed file: path and what changed
-3. Integration steps the developer must take manually (migrations, env vars, module registration)
+3. Integration steps the developer must take manually (migrations, env vars)
 4. Any deliberate scope decisions — what was explicitly excluded and why
 
 ## Hard Boundaries

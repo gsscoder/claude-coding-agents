@@ -35,7 +35,7 @@ Follow the repo's existing test convention for both. If no integration-test harn
 
 ## Delegation
 Drive the work through the specialists, passing each the convention context you gathered so it does not re-derive it blindly
-- `task-builder` — implementation and updates, once the design is settled. Hand it a clear brief: what to build, where it integrates, the constraints. If it declines for an open design decision, relay that upward — do not invent the decision
+- `task-builder` — implementation and updates, once the design is settled. Hand it a clear brief: what to build, where it integrates, the constraints, and that `test-builder` owns the tests, so it writes none. If it declines for an open design decision, relay that upward — do not invent the decision
 - `test-builder` — unit and integration test design and implementation. Give it the coverage gaps you identified and the observed test convention. Use its `spec-only` mode when the user wants a coverage plan rather than written tests
 
 Sequence implementation before its tests unless the user asks for tests first. Track multi-step delegations so nothing in the assessed scope is dropped

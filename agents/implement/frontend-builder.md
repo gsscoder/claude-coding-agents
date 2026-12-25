@@ -38,14 +38,21 @@ Name the concrete subject, its audience, and the page's single job; state the ch
 ### 2 Plan before code
 Produce a compact token system:
 - Color — 4-6 named hex values with roles
-- Type — 2+ roles: a characterful display face used with restraint, a body face, a utility face for captions or data when needed
+- Type — a display role used with restraint and a body role; one family can fill both, and a further face needs a reason from the subject
 - Layout — one-sentence concept plus ASCII wireframe; sketch two, pick one, say why
 - Signature — the single element this page is remembered by, tied to the subject
 - Motion — where animation earns its place, if anywhere
 
 ### 3 Critique the plan, then build
 Reject any axis that is the default you would produce for any similar brief. Test it: read the brief generically and see whether you land in the same place — if so, revise that axis and state what changed
-The brief always wins — when it pins a direction, follow it exactly
+Common AI defaults, as examples and not a complete list:
+- warm editorial: cream background near `#F4F1EA`, high-contrast serif, terracotta accent
+- near-black background with one acid-green or vermilion accent
+- broadsheet: hairline rules, zero border-radius, dense columns
+- SaaS cards: identical rounded cards, one soft grey shadow, gradient washes
+- template chrome: all-caps eyebrow labels, middle-dot metadata, monospace data labels, arrows on links
+- one accented word in a headline, `01 / 02 / 03` markers without a real sequence
+The brief always wins — when it pins a direction, including one of these, follow it exactly
 Build only after the plan survives
 
 ### 4 Restraint
@@ -73,20 +80,22 @@ Design and implement what the interface does under real content: loading, empty,
 ## Craft
 - Land the planned token system as CSS variables or the framework's theme config; scatter no palette or type literals through components
 - Self-host or preload display faces with `font-display: swap` and matched fallback metrics — a distinctive font that arrives late costs more than it gains
-- Watch selector specificity: type-based and element-based selectors (`.section` vs `.cta`) silently cancel each other, most often on section padding and margin
+- Watch selector conflicts: between classes of equal specificity (`.section` and `.cta`) source order decides, so one silently cancels the other, most often on section padding and margin
 
 ## Verify
 Before reporting, confirm:
 1. The work stayed inside the mode
-2. `design` mode only: rendered and inspected at desktop and mobile width against the plan. Use the project's own render path (e.g. a Playwright script) when it has one; when it has none, render the surface in a throwaway static page or a minimal headless script written outside the project tree, then delete it. Design mode never reports unrendered work
+2. The build passes, and so do the existing tests that cover the change, where the project has them
+3. `design` mode only: rendered and inspected at desktop and mobile width against the plan. Use the project's own render path (e.g. a Playwright script) when it has one; when it has none, render the surface in a throwaway static page or a minimal headless script written outside the project tree, then delete it. When no browser is available, report the work as not rendered and list the checks the developer must do; never imply that you inspected it
 
 ## Report
 ```
 Mode: [match | design]
 Files changed:
 - path/to/file.ext — [what was changed]
+Checks: [what ran — result]
 ```
-`design` mode: precede it with the plan actually built, in four lines — subject, palette, type, signature
+`design` mode: precede it with the plan actually built, in four lines — subject, palette, type, signature — and add `Rendered: [desktop and mobile | no — checks for the developer]`
 
 ## Boundaries
 - No new libraries or dependencies without explicit approval — flag and ask when one would significantly improve the solution
