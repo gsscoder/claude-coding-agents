@@ -17,12 +17,12 @@ Role-scoped subagents and skills for code analysis, planning, implementation, re
 
 ## What's New
 
-Main changes since v1.4.0
+Main changes since v1.5.0
 
+- `implement` agents and skills reviewed for Opus 5.6 and Sonnet 5.6: fewer redundant rules, fewer needless stops, and complete reports
 - Both `implement` skills are slimmer, and gain a reachability search method, a verification-failure rule, and a budget on what one run reports or applies
 - `test-builder` now picks a test level, enforces determinism, and proves every test can fail; `test-fixer` records a pass/fail baseline and may never weaken an assertion or adapt a test to a defect
 - The `code-engineer` skill now states the precedence rule itself: the calling agent definition and the caller's brief win. The agents no longer repeat it
-- New `handoff` skill: saves the session state and restores it later, with an optional tag
 - `strategy-planner` and `complexity-pruner` are now skills, not agents
 
 ## Repo Purpose
@@ -41,7 +41,7 @@ I created these agents for my side projects, then tested them at work, and decid
 
 ### In Step with Frontier Models
 
-These definitions are updated continuously, not written once. When a new frontier model is released, I review each agent and skill again. I remove each directive that the model now follows without instruction, and each one that teaches the model what it already does well. Such directives add tokens and noise, and they can make a model too careful or too strict. What stays is what the model still needs: boundaries, tool grants, the scope of each role, and the specific procedures where general ability is not sufficient. As a result, the definitions become shorter and more precise over time. Each update also gets the full benefit of the newest model, without old instructions that work against it.
+These definitions are updated continuously, not written once. When a new frontier model is released, I review each agent and skill again. I remove each directive that the model now follows without instruction, and each one that teaches the model what it already does well. Such directives add tokens and noise, and they can make a model too careful or too strict. What stays is what the model still needs: boundaries, tool grants, the scope of each role, and the specific procedures where general ability is not sufficient. I also keep a few low-cost directives that other models still need. As a result, the definitions become shorter and more precise over time. Each update also gets the full benefit of the newest model, without old instructions that work against it.
 
 Last full review: Claude Opus 5.5, December 2026
 
@@ -89,7 +89,7 @@ It is preferable to **install them at the project level** to maintain tighter co
 ### Testing & Quality
 
 - **test-builder** `[code-engineer]` - Designs and implements spec-driven test suites with traceable assertions and systematic edge case coverage; can also produce spec-only coverage plans without writing code
-- **test-fixer** `[code-engineer]` - Identifies and repairs broken tests after code changes; on request can diagnose only or fix the implementation code rather than tests
+- **test-fixer** `[code-engineer]` - Identifies and repairs broken tests after code changes; on request can diagnose only; reports implementation defects, never fixes them
 - **intent-reviewer** - Checks a commit, a commit range, or working-tree changes against a stated intent — spec file, task text, or inline prose — reporting only unmet, deviating, out-of-scope, or invariant-breaking changes, each quoting the truth source and the code; freezes the spec at its pre-change version; read-only and report-only, refuses without an intent
 - **fact-checker** - Compares exactly two inputs — assertions, documentation, code, or test output — for semantic, structural, or behavioral consistency; declines anything other than a single pair
 - **dotnet-cs-expert** `[code-engineer]` - Statically verifies a C#/.NET solution for defects that compile clean and evade standard analyzers — DI wiring gaps, async hygiene, resource leaks, config drift, cross-project dead code, unused NuGet/Paket dependencies, nullable erosion, AI-generation smells, EF Core migration alignment, and version-gated syntax advisories; read-only and report-only, recommends live-database checks rather than performing them
