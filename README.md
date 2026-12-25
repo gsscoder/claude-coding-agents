@@ -5,6 +5,8 @@
 
 Role-scoped subagents and skills for code analysis, planning, implementation, review, and testing. Each one has a narrow scope, the minimum tool grants, and explicit "Not for" boundaries. They are mainly tested on [Claude Code](https://claude.com/claude-code), hence the historical name of the repo.
 
+**Every definition is linted.** A mistake in the frontmatter can make Claude Code skip an agent or ignore a setting, with no visible error. [Automated tests](#running-the-tests) check each agent and skill against the Claude Code spec and the rules of this repo, and run the official `claude plugin validate`
+
 <picture>
 
   <source media="(prefers-color-scheme: dark)" srcset="docs/pipeline-dark.png">
@@ -148,7 +150,7 @@ cadep repo add cc-agents gsscoder/claude-coding-agents
 cadep repo show cc-agents
 ```
 
-3. Deploy into a project; the project must already have a `.claude` folder. Patterns match the whole asset name, and they deploy both agents and skills. Always quote them:
+3. Deploy into a project; the project must already have a `.claude` folder. Patterns match the whole asset name, with an optional folder part, and they deploy both agents and skills. Always quote them:
 
 ```bash
 # Everything
@@ -162,6 +164,12 @@ cadep deploy cc-agents /path/to/your/project 'code-engineer' 'dotnet-preflight'
 
 # Mixed (one pattern copies the agent and the skill with that name)
 cadep deploy cc-agents /path/to/your/project 'task-builder' 'code-engineer' 'handoff'
+
+# One category: agents and skills directly in an `implement` folder, without `specialists`
+cadep deploy cc-agents /path/to/your/project 'implement/*'
+
+# One category, `specialists` included
+cadep deploy cc-agents /path/to/your/project 'implement/**'
 ```
 
 4. Turn assets on or off per project, without deleting them:
@@ -201,7 +209,7 @@ To invoke a subagent explicitly, @-mention it:
 
 ## Running the Tests
 
-The tests are for the bundled scripts (`handoff.py` and `census.py`). They are in `tests/` and use `pytest`. This is the only dependency. The scripts need only Python 3.8 or later and `git`
+The tests cover the bundled scripts (`handoff.py` and `census.py`) and lint the assets: frontmatter, references, format, and the catalog in this README. They are in `tests/` and use `pytest`. This is the only dependency. The scripts need only Python 3.8 or later and `git`
 
 ```bash
 pip install pytest
