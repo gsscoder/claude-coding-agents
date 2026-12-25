@@ -3,7 +3,7 @@ name: "react-preflight"
 description: |
   Verifies a React frontend feature branch is safe to open a PR: dependencies install from a
   lockfile that isn't drifted, the app typechecks and builds for production, the test suite is
-  green and actually ran, and both the dev server and the production build start without error.
+  green and actually ran, and both the dev server and the production build start without error
   Not for fixing failing builds, broken types, or red tests — verification only
 allowed-tools: Bash Read Grep Glob
 model: inherit
