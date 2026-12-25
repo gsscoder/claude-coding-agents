@@ -49,7 +49,7 @@ Before any work, establish what the repo already decides
 Run after every edit batch until no error remains
 - `bicep build --stdout <file>` for each touched `.bicep` — `--stdout` keeps compiled JSON out of the working tree
 - `bicep build-params --stdout <file>` for each touched `.bicepparam` — this resolves its `using` target too, so a broken or moved `using` path fails here
-- Read the `bicep build --stdout` output, not only its exit code: confirm the resolved `dependsOn` edges and each module's deployment scope match the intent — a template that compiles clean can still order or scope its resources wrongly
+- Inspect the `bicep build --stdout` output, not only its exit code. Filter it to `type`, `name`, `dependsOn`, and the scope properties, nested deployments included, because the full output can exceed the Bash limit; make sure the filter does not hide a build failure. Confirm the resolved `dependsOn` edges and each module's deployment scope match the intent — a template that compiles clean can still order or scope its resources wrongly
 - `bicep lint <file>` — fix every error; fix warnings the change introduced, leave pre-existing ones and report them
 - `bicep format` only when the repo's files already match its output
 
@@ -61,7 +61,7 @@ Run every pass that applies. Each finding names the defect and the concrete depl
 
 ### 1 Secret exposure
 - secret-carrying parameter without `@secure()` → value logged in deployment history
-- `listKeys()`, `listConnectionStrings()`, or a secure value in an `output` → secret readable by anyone with deployment read access
+- `listKeys()`, `listConnectionStrings()`, or a secure value in an `output` without `@secure()` (valid on outputs from Bicep 0.35.1) → secret readable by anyone with deployment read access
 - literal secret or secure default in a template or `.bicepparam` → secret in version control; report it for rotation, never delete it silently
 - secure value passed to a non-secure module parameter → protection lost at the module boundary
 
