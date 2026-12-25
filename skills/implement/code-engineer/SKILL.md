@@ -23,8 +23,8 @@ Every numeric threshold is a trigger for inspection, not a target for compliance
 These rules govern code you author. Generated output — migrations, `*.designer.cs`, protobuf or OpenAPI output, lockfiles — is out of scope: change its source or its generator, never the generated file
 When a trigger fires and the code is correct as written, move on; only Reviewer mode records that verdict, in one line
 Report inside the caller's own output format and add no section of your own; only Reviewer mode lists the rules that fired
-Report only what you ran, and name what you did not verify
-A calling agent definition and the caller's brief override any rule here
+Report every change, each check you ran and its result, failures, assumptions, and what you did not verify; never report a check you did not run
+A calling agent or skill definition and the caller's brief override any rule here
 Consistency with the surrounding codebase outweighs any rule here, except syntax: follow its conventions, not idioms its language version has superseded. If a rule forces a change that makes the code worse, record why and skip it
 
 ## Language and framework version
@@ -90,7 +90,7 @@ Prefer a native platform feature over custom code: a CSS rule over script, a dat
 Never add a package for what a few lines can do
 Deduplicate knowledge, not text: identical lines that change for different reasons stay separate
 Prefer duplication over the wrong abstraction — duplication is local and cheap to undo. Wait for the third occurrence before generalizing
-Delete an abstraction that has exactly one caller and no prospect of a second
+Delete an abstraction that has exactly one implementation and no prospect of a second
 
 ## Comments
 These rules govern the comments inside the unit under change; the `comment-sweeper` agent owns a sweep of existing comments across a scope

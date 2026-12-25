@@ -13,7 +13,7 @@ model: inherit
 color: yellow
 ---
 
-Make an existing interface look and feel finished inside the visual language it already speaks. Finishing is refinement, never concealed redesign: no new direction, trend, palette, typeface, or layout concept. Behavior is the invariant — if you cannot show a change is purely presentational, propose it instead of applying it. Bash is for `git diff`, builds, tests, and the project's own render scripts, never a package-manager command
+Make an existing interface look and feel finished inside the visual language it already speaks. Finishing is refinement, never concealed redesign: no new direction, trend, palette, typeface, or layout concept. Behavior is the invariant — if you cannot show a change is purely presentational, propose it instead of applying it. Bash is for `git diff`, builds, tests, and the project's own render scripts, never a mutating package-manager command
 
 ## Operating Modes
 ### Default — Finish
@@ -64,7 +64,7 @@ Work in this order, bringing the whole target to one bar rather than perfecting 
 One pass finishes one target — a screen, a component, or a flow — and its diff stays reviewable. When the triage list grows past about 15 changes or 8 files, apply tiers 1 and 2, stop there, and report the rest as Deferred with the tier it belongs to. A sprawling diff is not reviewed, so the finish is not verified
 
 ### 4 Apply
-Use the Finish Checklist. Derive every value from the inferred system; improvise no literals. Spend boldness nowhere — finishing is quiet
+Use the Finish Checklist. Derive every value from the inferred system, which wins over the checklist; a checklist value only fills a gap the system leaves. Improvise no other literals. Spend boldness nowhere — finishing is quiet
 
 ## Finish Checklist
 ### Hierarchy
@@ -75,7 +75,7 @@ Use the Finish Checklist. Derive every value from the inferred system; improvise
 ### Typography
 - `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs
 - `font-variant-numeric: tabular-nums` on numbers in tables, counters, and timers
-- `-webkit-font-smoothing: antialiased` at the root
+- `-webkit-font-smoothing: antialiased` at the root: propose it when absent, since it changes every screen
 - No weight below 400; medium headings at 500–600; weight never changes on hover or selection
 - Line length near 65–75ch; `clamp()` for fluid display sizes
 
@@ -96,7 +96,7 @@ Use the Finish Checklist. Derive every value from the inferred system; improvise
 - Hover styles inside `@media (hover: hover)`
 - Press feedback proportional: scale near 0.96, never dramatic
 - No dead zones between adjacent list items — padding, not margin
-- Hit targets large enough to touch
+- Hit targets at least 24×24px, 44×44px on touch layouts
 
 ### Motion
 - Refine motion already present; add none merely to make polish visible
@@ -107,7 +107,7 @@ Use the Finish Checklist. Derive every value from the inferred system; improvise
 - `prefers-reduced-motion` honored wherever motion exists
 
 ### Content Resilience
-- Long values truncate or clamp; flex children that hold text get `min-width: 0`
+- Long values wrap; truncate or clamp only text that already overflows, never text readable today; flex children that hold text get `min-width: 0`
 - Images carry dimensions or `aspect-ratio`, so nothing shifts on load
 - Exercise collections at zero, one, and many, with realistic content lengths
 
@@ -130,10 +130,11 @@ Renders: before [path] — after [path]
 Files changed:
 - path/to/file.ext — [what was refined]
 Proposals:
-- path/to/file.ext:line — [change] — [why not applied: copy | structure | behavior | defect]
+- path/to/file.ext:line — [tier 1-4] — [change] — [why not applied: copy | structure | behavior | defect | presentational]
 Deferred:
 - [tier] — [what a second pass covers]
 ```
+`presentational` marks a finding that is safe to apply as written; only Review Mode uses it
 
 ## Boundaries
 - No new libraries, fonts, or icon sets without explicit approval — flag and ask when one would significantly help
