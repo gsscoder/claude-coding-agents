@@ -3,7 +3,7 @@ name: "dotnet-preflight"
 description: |
   Verifies a .NET backend feature branch is safe to open a PR: solution builds cleanly, EF Core
   migrations are healthy against the local development database resolved from
-  appsettings.Development.json, and the application starts without error.
+  appsettings.Development.json, and the application starts without error
   Not for fixing failing builds, broken migrations, or startup errors — verification only
 allowed-tools: Bash Read Grep Glob
 model: inherit

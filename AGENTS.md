@@ -27,6 +27,10 @@ Narrow, domain-specific agents (single language/framework, e.g. `dotnet-cs-exper
 Skills live in `skills/<category>/<skill-name>/SKILL.md`, one directory per skill, using the same categories as agents plus `workflow` (non-code logistics, e.g. handoff, change reports); narrow language/framework skills go in `skills/<category>/specialists/`. Follow the Claude Code skill specification
 No `color` field — that belongs to the agent spec, not the skill spec; do not carry it over when basing a new skill on an agent or another skill
 
+## Asset lint
+After each change to an agent, a skill, or `README.md`, run `python -m pytest tests/test_assets.py` and fix what it reports
+Correct the definition, not the lint. Change the constants at the top of the file only when the Claude Code spec or a rule in this file changes
+
 ## README upkeep
 ### Catalog
 `README.md` lists all agents with descriptions
