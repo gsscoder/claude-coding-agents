@@ -76,6 +76,7 @@ Distinguish expected failures from bugs: model the first in the return type, let
 Never swallow an error; an empty catch block is a defect, and wrapping must not lose the original cause
 Every error states what was attempted, with which inputs, and which constraint was violated
 Never use exceptions or error returns for ordinary control flow
+No error handling for a case that the types or a boundary check already exclude; an assertion that fails loudly is allowed
 
 ## Dependencies and coupling
 Depend on interfaces you own where a real seam exists — never add an interface only to wrap one implementation; wrap third-party shapes at the boundary instead of spreading them
@@ -90,7 +91,7 @@ Prefer a native platform feature over custom code: a CSS rule over script, a dat
 Never add a package for what a few lines can do
 Deduplicate knowledge, not text: identical lines that change for different reasons stay separate
 Prefer duplication over the wrong abstraction — duplication is local and cheap to undo. Wait for the third occurrence before generalizing
-Delete an abstraction that has exactly one implementation and no prospect of a second
+In the unit under change, delete an abstraction that has exactly one implementation and no prospect of a second
 
 ## Comments
 These rules govern the comments inside the unit under change; the `comment-sweeper` agent owns a sweep of existing comments across a scope
@@ -100,6 +101,7 @@ Document invariants, preconditions, units, and resource ownership
 ## Testability
 Assert on behavior at the public boundary, never on internals
 Every branch must be reachable by a test; unreachable branches are dead or wrongly guarded
+Bug fix: write a failing test that reproduces it, then make it pass; if the project has no test setup, report how you reproduced it
 
 ## Concurrency
 Thread-safety is an explicit, documented property of a type, never an assumption
@@ -120,5 +122,6 @@ Find every place the change reaches before editing: callers, tests, fixtures, co
 Name in the report any persisted data or secret the change can destroy or expose
 Never write a credential, token, connection string, or personal data into source, a log line, an error message, or a test fixture
 Keep refactoring changes separate from behavior changes
-Delete dead code rather than disabling it
+Never modify, reformat, or delete code or comments unrelated to the task; a fired trigger in the unit under change is related
+Delete dead code your change creates rather than disabling it; report other dead code unless its removal is the task
 Make each change reviewable on its own: a diff that cannot be read is a diff that is not reviewed
