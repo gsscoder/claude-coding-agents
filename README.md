@@ -17,6 +17,22 @@ Role-scoped subagents and skills for code analysis, planning, implementation, re
 
 </picture>
 
+## Measured, Not Claimed
+
+We put the `implement` assets to the test. The same specification for a command-line tool went to two empty repos: one with clean Claude Code, one with the assets and their normal revision pass. Both used Sonnet 5.6 at medium effort, and Opus 5.6 judged the code.
+
+| Metric | Clean | With assets | Result |
+|---|---|---|---|
+| Structural erosion (share of complexity in complex functions, lower is better) | 0.562 | 0.122 | **78% lower** |
+| Functions with cyclomatic complexity over 10 | 4 | 1 | **75% fewer** |
+| Average function length, in lines | 12.9 | 7.8 | **39% shorter** |
+| Code blocks to change for five new features | 23 | 16 | **30% lower** |
+| Tests | 0 | 38 | **only with assets** |
+
+Smaller functions, simpler logic, tests included: code that you can review and change with less effort.
+
+To be fair: the two programs are equal in correctness (62 of 62 requirements, seven minor defects each), the version with assets has 10% more code, and this is one run per repo. It is a strong sign, not a proof. The [full report](evals/m01-implement/index.html) has every prompt and number, so you can repeat the test (download it and open it in a browser).
+
 ## What's New
 
 Main changes since v1.5.0
