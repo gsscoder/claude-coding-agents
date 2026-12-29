@@ -1,5 +1,11 @@
 # Slopless Kit
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/hero-light.webp">
+  <img alt="Chaotic ink stains on the left break into squares and become a clean gray grid on the right" src="docs/hero-light.webp" width="100%">
+</picture>
+
 > [!NOTE]
 > This repo was renamed from `claude-coding-agents` to `slopless-kit`. If you deployed its assets with [`cadep`](https://github.com/gsscoder/coding-agent-deployer), change the source URL (your alias stays the same):
 >
