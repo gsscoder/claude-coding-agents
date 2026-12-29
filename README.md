@@ -1,5 +1,13 @@
 # Slopless Kit
 
+> [!NOTE]
+> This repo was renamed from `claude-coding-agents` to `slopless-kit`. If you deployed its assets with [`cadep`](https://github.com/gsscoder/coding-agent-deployer), change the source URL (your alias stays the same):
+>
+> ```bash
+> cadep repo list    # find your alias
+> cadep repo set-url <alias> gsscoder/slopless-kit
+> ```
+
 > [!IMPORTANT]
 > The [Wiki](https://github.com/gsscoder/slopless-kit/wiki) is now complete and up to date. Read it for a deeper understanding of the agents and skills
 
