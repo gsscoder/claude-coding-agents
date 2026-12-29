@@ -161,11 +161,16 @@ def asset_name(asset):
     return parts[-1][:-len('.md')] if asset.kind == 'agent' else parts[-2]
 
 
+def asset_category(asset):
+    return asset.path.split('/')[2 if asset.kind == 'agent' else 1]
+
+
 def check_path(asset):
+    root = 'agents/claude' if asset.kind == 'agent' else 'skills'
     tail = r'[^/]+\.md' if asset.kind == 'agent' else r'[^/]+/SKILL\.md'
-    match = re.fullmatch(rf'{asset.kind}s/([^/]+)/(?:specialists/)?{tail}', asset.path)
+    match = re.fullmatch(rf'{root}/([^/]+)/(?:specialists/)?{tail}', asset.path)
     if not match:
-        return ['the path is not <category>/[specialists/]<asset>']
+        return [f'the path is not {root}/<category>/[specialists/]<asset>']
     if match.group(1) not in CATEGORIES[asset.kind]:
         return [f'unknown {asset.kind} category {match.group(1)}']
     return []
@@ -231,7 +236,7 @@ def check_repo_rules(asset):
     found = []
     if values.get('model') != 'inherit':
         found.append('model must be inherit')
-    color = COLORS.get(asset.path.split('/')[1])
+    color = COLORS.get(asset_category(asset))
     if values.get('color') != color:
         found.append(f'color must be {color}, the color of the category')
     if 'memory' in values:
@@ -333,7 +338,7 @@ def check_catalog(readme, assets, kind):
         if asset is None:
             found.append(f'line {entry.line}: {kind} {entry.name} does not exist')
             continue
-        category_heading = README_HEADINGS.get(asset.path.split('/')[1])
+        category_heading = README_HEADINGS.get(asset_category(asset))
         if entry.heading != category_heading:
             found.append(f'line {entry.line}: {entry.name} must be under {category_heading}')
         if kind == 'agent':
@@ -433,7 +438,7 @@ def test_official_validator(kind, tmp_path):
 
 # Tests of the lint: a check that reports nothing can be a broken check
 
-def make_agent(extra='', body='Text', path='agents/analysis/sample.md', **overrides):
+def make_agent(extra='', body='Text', path='agents/claude/analysis/sample.md', **overrides):
     fields = {'name': 'sample', 'description': 'Text', 'tools': 'Bash, Read', 'model': 'inherit', 'color': 'orange'}
     fields.update(overrides)
     lines = [f'{key}: {value}' for key, value in fields.items() if value is not None]
@@ -482,9 +487,9 @@ def test_parser_rejects(text, message):
 
 
 @pytest.mark.parametrize('check, asset, message', [
-    (check_path, make_agent(path='agents/sample.md'), 'the path is not'),
-    (check_path, make_agent(path='agents/analysis/other/sample.md'), 'the path is not'),
-    (check_path, make_agent(path='agents/workflow/sample.md'), 'unknown agent category'),
+    (check_path, make_agent(path='agents/analysis/sample.md'), 'the path is not'),
+    (check_path, make_agent(path='agents/claude/analysis/other/sample.md'), 'the path is not'),
+    (check_path, make_agent(path='agents/claude/workflow/sample.md'), 'unknown agent category'),
     (check_path, make_skill(path='skills/workflow/sample/skill.md'), 'the path is not'),
     (check_path, make_skill(path='skills/other/sample/SKILL.md'), 'unknown skill category'),
     (check_keys, make_agent(tools=None), 'missing key tools'),
@@ -526,7 +531,7 @@ def test_check_reports(check, asset, message):
 
 @pytest.mark.parametrize('asset', [
     make_agent(),
-    make_agent(path='agents/analysis/specialists/sample.md'),
+    make_agent(path='agents/claude/analysis/specialists/sample.md'),
     make_agent(tools='[Bash, Read]'),
     make_skill('allowed-tools: Bash, Read\nuser-invocable: false'),
     make_skill(description='a' * 1536),
@@ -545,7 +550,7 @@ def test_preloaded_skills_reports():
 
 
 def test_unique_names_reports():
-    specialist = make_agent(path='agents/analysis/specialists/sample.md')
+    specialist = make_agent(path='agents/claude/analysis/specialists/sample.md')
     assert check_unique_names([make_agent(), make_skill()]) == []
     assert check_unique_names([make_agent(), specialist]) == ['2 agents have the name sample']
 

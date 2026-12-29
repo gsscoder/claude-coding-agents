@@ -1,9 +1,9 @@
-# Coding Agents & Skills
+# Slopless Kit
 
 > [!IMPORTANT]
-> The [Wiki](https://github.com/gsscoder/claude-coding-agents/wiki) is now complete and up to date. Read it for a deeper understanding of the agents and skills
+> The [Wiki](https://github.com/gsscoder/slopless-kit/wiki) is now complete and up to date. Read it for a deeper understanding of the agents and skills
 
-Role-scoped subagents and skills for code analysis, planning, implementation, review, and testing. Each one has a narrow scope, the minimum tool grants, and explicit "Not for" boundaries. They are mainly tested on [Claude Code](https://claude.com/claude-code), hence the historical name of the repo.
+Role-scoped subagents and skills for code analysis, planning, implementation, review, and testing. Each one has a narrow scope, the minimum tool grants, and explicit "Not for" boundaries. They are mainly tested on [Claude Code](https://claude.com/claude-code).
 
 **Every definition is linted.** A mistake in the frontmatter can make Claude Code skip an agent or ignore a setting, with no visible error. [Automated tests](#running-the-tests) check each agent and skill against the Claude Code spec and the rules of this repo, and run the official `claude plugin validate`
 
@@ -37,11 +37,15 @@ To be fair: the two programs are equal in correctness (62 of 62 requirements, se
 
 Main changes since v1.5.0
 
+- The repo is now `slopless-kit`, formerly `claude-coding-agents`. If you use `cadep`, register the new address
 - `implement` agents and skills reviewed for Opus 5.6 and Sonnet 5.6: fewer redundant rules, fewer needless stops, and complete reports
 - Both `implement` skills are slimmer, and gain a reachability search method, a verification-failure rule, and a budget on what one run reports or applies
 - `test-builder` now picks a test level, enforces determinism, and proves every test can fail; `test-fixer` records a pass/fail baseline and may never weaken an assertion or adapt a test to a defect
-- The `code-engineer` skill now states the precedence rule itself: the calling agent definition and the caller's brief win. The agents no longer repeat it
 - `strategy-planner` and `complexity-pruner` are now skills, not agents
+
+## Versioning
+
+From v1.7.0, a tag `vX.Y.Z` follows this rule: `X` and `Y` change only when an asset (agent or skill) changes. All other changes update only `Z`. Thus, all `1.7.x` tags contain the same assets
 
 ## Repo Purpose
 
@@ -162,30 +166,30 @@ cargo install --path .
 2. Register this repo as a source:
 
 ```bash
-cadep repo add cc-agents gsscoder/claude-coding-agents
-cadep repo show cc-agents
+cadep repo add slopless-kit gsscoder/slopless-kit
+cadep repo show slopless-kit
 ```
 
 3. Deploy into a project; the project must already have a `.claude` folder. Patterns match the whole asset name, with an optional folder part, and they deploy both agents and skills. Always quote them:
 
 ```bash
 # Everything
-cadep deploy cc-agents /path/to/your/project
+cadep deploy slopless-kit /path/to/your/project
 
 # Specific agents
-cadep deploy cc-agents /path/to/your/project 'bug-hunter' 'test-*'
+cadep deploy slopless-kit /path/to/your/project 'bug-hunter' 'test-*'
 
 # Specific skills
-cadep deploy cc-agents /path/to/your/project 'code-engineer' 'dotnet-preflight'
+cadep deploy slopless-kit /path/to/your/project 'code-engineer' 'dotnet-preflight'
 
 # Mixed (one pattern copies the agent and the skill with that name)
-cadep deploy cc-agents /path/to/your/project 'task-builder' 'code-engineer' 'handoff'
+cadep deploy slopless-kit /path/to/your/project 'task-builder' 'code-engineer' 'handoff'
 
 # One category: agents and skills directly in an `implement` folder, without `specialists`
-cadep deploy cc-agents /path/to/your/project 'implement/*'
+cadep deploy slopless-kit /path/to/your/project 'implement/*'
 
 # One category, `specialists` included
-cadep deploy cc-agents /path/to/your/project 'implement/**'
+cadep deploy slopless-kit /path/to/your/project 'implement/**'
 ```
 
 4. Turn assets on or off per project, without deleting them:
@@ -203,7 +207,7 @@ cadep set-asset skill .          # interactive list
 
 ```bash
 cadep update .
-cadep undeploy cc-agents .
+cadep undeploy slopless-kit .
 ```
 
 Reload or restart Claude Code after each change (`/reload-plugins`). `cadep` does not support user-level targets: your home directory is refused, so deploy per project

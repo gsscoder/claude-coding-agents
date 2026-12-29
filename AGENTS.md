@@ -1,16 +1,16 @@
 # AI guidance
 
 ## Repo purpose
-Collection of custom Claude Code agent and skill definitions. Typical session: create or update agent or skill definitions
+Slopless Kit: a collection of agent and skill definitions for coding agents, built for Claude Code first. Typical session: create or update agent or skill definitions
 
 Ignore `.claude/agents/` and `.claude/skills/` for every purpose; questions and changes target only `agents/` and `skills/`
 
 ## Agent definitions
 Strictly follow the Claude Code agent specification. If uncertain or spec may have changed, fetch current docs before writing any definition
 
-Definitions live in `agents/<category>/`
+Definitions live in `agents/claude/<category>/`. The folder below `agents/` names the target tool; `skills/` has no tool folder
 
-Narrow, domain-specific agents (single language/framework, e.g. `dotnet-cs-expert`) live in `agents/<category>/specialists/` instead of flat under the category. Broad, general-purpose agents stay flat
+Narrow, domain-specific agents (single language/framework, e.g. `dotnet-cs-expert`) live in `agents/claude/<category>/specialists/` instead of flat under the category. Broad, general-purpose agents stay flat
 
 ## Agent definition style rules
 - spec compliance is critical: any broken frontmatter field, unknown key, or wrong format will silently prevent CC from loading or invoking the agent correctly; take extreme care

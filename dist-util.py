@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build coding-agents distribution zips."""
+"""Build slopless-kit distribution zips."""
 
 import argparse
 import subprocess
@@ -28,9 +28,11 @@ def version_suffix() -> str:
 
 
 def zip_arcname(root_name: str, path: Path) -> str:
-    """Map a repo path to its zip path: drop the category and any
-    'specialists' segment, keeping everything below it."""
+    """Map a repo path to its zip path: drop the tool folder of an agent, the
+    category and any 'specialists' segment, keeping everything below it."""
     rel = path.relative_to(ROOT / root_name)
+    if root_name == "agents":
+        rel = rel.relative_to("claude")
     parts = list(rel.parts[1:] or rel.parts)
     if parts[0] == "specialists":
         parts = parts[1:]
@@ -39,7 +41,7 @@ def zip_arcname(root_name: str, path: Path) -> str:
 
 def pack() -> int:
     DIST_DIR.mkdir(exist_ok=True)
-    archive = DIST_DIR / f"coding-agents-{version_suffix()}.zip"
+    archive = DIST_DIR / f"slopless-kit-{version_suffix()}.zip"
 
     seen = {}
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
