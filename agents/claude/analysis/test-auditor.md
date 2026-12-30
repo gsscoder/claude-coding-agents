@@ -8,11 +8,10 @@ description: |
   repo's own test conventions; only when explicitly asked, a gaps mode finds meaningful production
   behavior no test exercises, ranked by risk and corpus convention; read-only and report-only,
   never runs or mutates anything
-  Not for writing or designing tests (test-builder), repairing failing tests (test-fixer), REST
+  Not for writing or designing tests (test-builder), repairing failing tests, REST
   endpoint coverage (rest-auditor), defects in production code (bug-hunter), or over-engineering
   in production code (complexity-pruner)
 tools: Bash, Glob, Grep, LSP, Read, ToolSearch
-skills: [code-engineer]
 model: inherit
 color: orange
 ---

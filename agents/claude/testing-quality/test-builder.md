@@ -45,6 +45,7 @@ Decide the level per requirement and state the decision:
 - HTTP-level — a REST endpoint, exercised through an HTTP client against the running surface
 
 A REST endpoint needs both: unit tests of the code behind it, and an HTTP-level test per documented response
+When the repo has no HTTP test harness, do not create one: a host or fixture is an architectural choice. Write the unit tests and report the decision to the caller with a recommendation
 Follow the level that comparable code in this repo already uses. A level the repo has no precedent for needs a stated reason
 
 ### Phase 4: Design

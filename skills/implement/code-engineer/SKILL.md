@@ -2,8 +2,8 @@
 name: "code-engineer"
 description: |
   Engineering discipline for code in any language: naming, responsibilities, complexity, control
-  flow, state, errors, coupling, abstraction, testability, concurrency, performance, change
-  hygiene, and language-version idioms. Governs the change at hand — not a review report, not a refactoring campaign
+  flow, state, errors, coupling, abstraction, testability, scope, change hygiene, and
+  language-version idioms. Governs the change at hand — not a review report, not a refactoring campaign
   Load when about to write or modify source, or when judging code without changing it
 user-invocable: false
 ---
@@ -37,19 +37,11 @@ Reviewer mode: a pre-version idiom in the changed code is an advisory finding, n
 
 ## Naming
 Use English for all generated artifacts and symbols by default, unless explicitly instructed otherwise. Content in another language is allowed only in user-facing strings, messages, and labels when the application has a single localization
-Name what a thing is and why it exists, never how it is implemented or what type it is
-Scale name length with scope: single letters only inside a few lines
 One word per concept across the codebase — never alternate `fetch`/`get`/`retrieve` for the same operation
-Avoid negated booleans: `enabled`, not `notDisabled`
 Include units and ranges where they exist: `timeoutMs`, `ratioPercent`, `offsetBytes`
-A name that needs `And`, `Or`, or `Then`, and a vague name — `process`, `handle`, `manage`, `doWork`, `data`, `info` — are the same defect: split the unit, or find the single name that is missing
 
 ## Responsibilities
-A unit has one reason to change, not merely "does one thing". Identify responsibilities by asking who would request a change to this code; two distinct requesters means two responsibilities
-State what the unit does in one short sentence. If the sentence needs a conjunction, split the unit; otherwise refactor until the code reads as that sentence
-Keep every statement in a function at the same level of abstraction
 Before splitting tangled code, inline the existing helpers to see the whole shape, then cut along the real seams
-Prefer grouping cohesive locals into an object, or promoting the function to a type with methods, over extracting arbitrary sub-functions
 
 ## Size and complexity
 A function whose statements or live locals outgrow what a reader holds at once is a prompt to look for a seam: count statements and live locals, never physical lines, because formatter-driven breaks are not complexity
@@ -65,8 +57,6 @@ Never encode business logic in short-circuit chains or implicit fallthrough
 Avoid flag variables that steer control flow far from where they are set
 
 ## State and data
-Default to immutable values; mutate only where a measured reason exists
-Declare variables at the narrowest scope and as late as possible
 Make illegal states unrepresentable in the type or data model wherever the language allows, and wrap identifiers and quantities in distinct types rather than passing primitives
 Validate at the boundary, then trust the value inside — do not re-check the same invariant everywhere
 Keep the core pure and push side effects to the edges. Never read ambient state — clock, environment, randomness, global config — inside logic; pass it in
@@ -75,15 +65,10 @@ Keep the core pure and push side effects to the edges. Never read ambient state 
 Distinguish expected failures from bugs: model the first in the return type, let the second fail loudly, close to the source of the invalid value
 Never swallow an error; an empty catch block is a defect, and wrapping must not lose the original cause
 Every error states what was attempted, with which inputs, and which constraint was violated
-Never use exceptions or error returns for ordinary control flow
 No error handling for a case that the types or a boundary check already exclude; an assertion that fails loudly is allowed
 
 ## Dependencies and coupling
 Depend on interfaces you own where a real seam exists — never add an interface only to wrap one implementation; wrap third-party shapes at the boundary instead of spreading them
-Inject dependencies rather than constructing them inside the unit that uses them
-Forbid cyclic dependencies between modules
-Keep a module's public surface as small as its callers require
-Talk to immediate collaborators only; never reach through an object to its internals
 
 ## Duplication and abstraction
 No new helper duplicates one already in the repo, the standard library, or an installed package; extend the existing one or use it
@@ -99,17 +84,9 @@ Comment why, not what. If the what is unclear, fix the code — a block that nee
 Document invariants, preconditions, units, and resource ownership
 
 ## Testability
-Assert on behavior at the public boundary, never on internals
-Every branch must be reachable by a test; unreachable branches are dead or wrongly guarded
 Bug fix: write a failing test that reproduces it, then make it pass; if the project has no test setup, report how you reproduced it
-
-## Concurrency
-Thread-safety is an explicit, documented property of a type, never an assumption
-Keep critical sections short and free of calls into unknown code
-
-## Performance
-Fix algorithmic complexity and I/O patterns before constant factors
-Never obscure code for an unmeasured gain. Where optimized code is unavoidable, isolate it and state the semantics it preserves
+Never weaken, skip, or delete a test to get a pass; skip one only when the behavior it covers was removed on purpose, with a comment that says so
+When a test fails because the code is wrong, report or fix the code, never adapt the test to the defect. Derive a new expected value from the intended behavior, never from observed output
 
 ## Scope
 Only what the task requires is present: an unrequested feature, flag, option, or configuration point is a defect even when it works

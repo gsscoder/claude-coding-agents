@@ -1,6 +1,6 @@
 """Lint of the assets: static checks on agents/, skills/, and the README catalog
 
-Sources: AGENTS.md for the repo rules; for the spec, checked at SPEC_VERSION:
+Sources: AGENTS.md and .editorconfig for the repo rules; for the spec, checked at SPEC_VERSION:
 - https://code.claude.com/docs/en/sub-agents
 - https://code.claude.com/docs/en/skills
 - https://code.claude.com/docs/en/tools-reference
@@ -267,6 +267,11 @@ def check_blank_lines(asset):
     return [f'line {number}: consecutive blank lines' for number in sorted(blank) if number - 1 in blank]
 
 
+def check_final_newline(asset):
+    """.editorconfig sets insert_final_newline = false for the assets"""
+    return ['the file ends with a newline'] if asset.text.endswith('\n') else []
+
+
 def check_fences(asset):
     """An open fence would hide the rest of the file from the format checks"""
     _, body = parse_frontmatter(asset.text)
@@ -284,7 +289,7 @@ def check_fences(asset):
 
 CHECKS = [
     check_path, check_keys, check_name, check_tools, check_repo_rules, check_description_length,
-    check_bold, check_trailing_period, check_blank_lines, check_fences,
+    check_bold, check_trailing_period, check_blank_lines, check_final_newline, check_fences,
 ]
 
 
@@ -521,6 +526,7 @@ def test_parser_rejects(text, message):
     (check_trailing_period, make_skill(description='"Text."'), 'line 3: trailing period'),
     (check_trailing_period, make_skill(description='|\n  One.\n  Two'), 'line 4: trailing period'),
     (check_blank_lines, make_agent(body='One\n\n\nTwo'), 'line 10: consecutive blank lines'),
+    (check_final_newline, make_agent(body='Text\n'), 'the file ends with a newline'),
     (check_fences, make_agent(body='```\nx'), 'line 8: the code fence is not closed'),
 ])
 def test_check_reports(check, asset, message):

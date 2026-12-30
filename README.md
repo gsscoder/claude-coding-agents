@@ -16,7 +16,7 @@
 
 The [Wiki](https://github.com/gsscoder/slopless-kit/wiki) is now complete and up to date. Read it for a deeper understanding of the agents and skills
 
-Role-scoped subagents and skills for code analysis, architecture, implementation, review, and testing. Each one has a narrow scope, the minimum tool grants, and explicit "Not for" boundaries. They are mainly tested on [Claude Code](https://claude.com/claude-code).
+Role-scoped subagents and skills for code analysis, implementation, review, and testing. Each one has a narrow scope, the minimum tool grants, and explicit "Not for" boundaries. They are mainly tested on [Claude Code](https://claude.com/claude-code).
 
 **Every definition is linted.** A mistake in the frontmatter can make Claude Code skip an agent or ignore a setting, with no visible error. [Automated tests](#running-the-tests) check each agent and skill against the Claude Code spec and the rules of this repo, and run the official `claude plugin validate`
 
@@ -26,7 +26,7 @@ Role-scoped subagents and skills for code analysis, architecture, implementation
 
   <source media="(prefers-color-scheme: light)" srcset="docs/pipeline-light.png">
 
-  <img alt="Agent lifecycle map in six stages — understand, plan, build, review, fix, verify — with the agents available at each stage, which ones edit code, report only, or do both, the delegations between them, and the main path: task-builder and test-builder, then complexity-pruner, code-fixer, a session reset, and intent-reviewer" src="docs/pipeline-light.png" width="100%">
+  <img alt="Agent lifecycle map in four stages — build, review, fix, verify — with the agents available at each stage, which ones edit code, report only, or do both, the delegations between them, and the main path: task-builder and test-builder, then bug-hunter and complexity-pruner, the fixes in your session, a session reset, and intent-reviewer" src="docs/pipeline-light.png" width="100%">
 
 </picture>
 
@@ -51,10 +51,10 @@ To be fair: the two programs are equal in correctness (62 of 62 requirements, se
 Main changes since v1.5.0
 
 - The repo is now `slopless-kit`, formerly `claude-coding-agents`. If you use `cadep`, register the new address
-- `implement` agents and skills reviewed for Opus 5.6 and Sonnet 5.6: fewer redundant rules, fewer needless stops, and complete reports
-- Both `implement` skills are slimmer, and gain a reachability search method, a verification-failure rule, and a budget on what one run reports or applies
-- `test-builder` now picks a test level, enforces determinism, and proves every test can fail; `test-fixer` records a pass/fail baseline and may never weaken an assertion or adapt a test to a defect
-- `feature-planner`, `strategy-planner`, and `task-completer` are removed: to plan, use the plan mode of your coding agent. `fact-checker` is removed: a short prompt does the same comparison. `complexity-pruner` is now a skill, not an agent
+- `bug-hunter` now covers uncommitted changes by default, runs tests and reproductions to confirm what it finds, and gives each finding a root cause and a fix direction
+- `implement` agents and skills reviewed for Opus 5.6 and Sonnet 5.6: fewer redundant rules, fewer needless stops, complete reports, and a budget on what one run applies
+- `test-builder` now picks a test level, enforces determinism, and proves every test can fail
+- Removed, because current models and coding agents do the work without them: `feature-planner`, `strategy-planner`, `task-completer`, `solution-architect` (use plan mode), `fact-checker`, `code-analyst`, `forensics-analyst`, `feature-builder`, `code-fixer`, `test-fixer` (ask directly), `design-reviewer` (use `complexity-pruner` in review mode), and `docs-maintainer`. `complexity-pruner` is now a skill, not an agent
 
 ## Versioning
 
@@ -69,7 +69,6 @@ I created these agents for my side projects, then tested them at work, and decid
 - Reduce, and where possible eradicate, AI slop: speculative abstractions, unrequested features, verbose output
 - Generate correct and clean code on the first pass
 - Audit existing code for defects, drift, and over-engineering
-- Make unfamiliar and legacy code easy to understand
 - Support test design, repair, and audit
 - Automate engineer logistics (handoff, change reports)
 - Cover narrow stacks with dedicated specialists
@@ -96,25 +95,16 @@ It is preferable to **install them at the project level** to maintain tighter co
 
 ### Analysis
 
-- **code-analyst** - Investigates how a system works from code, documentation, and related materials; traces implementation flows and clarifies ambiguous specifications
-- **forensics-analyst** - Reverse-engineers explicitly provided files to trace data flow, decipher legacy logic, analyze schema evolution, and explain unfamiliar inherited code; no broad codebase scanning or modification
 - **convention-auditor** - Infers the naming convention a codebase actually follows and reports where a target scope deviates from it — casing drift, non-English identifiers, mixed-language compounds, false-friend translations, homoglyph tricks, however entrenched; tags REST-contract-surfaced findings; read-only, ignores string content
-- **rest-auditor** `[code-engineer]` - Scans a REST endpoint set (all, or a natural-language scope like changed files or the last commit) framework-agnostically; reports anomalies against the set's own convention and per-endpoint test coverage (underlying code, HTTP-level integration); read-only
-- **bug-hunter** `[code-engineer]` - Searches the whole codebase, or a restricted blast radius and/or bug kind, for defects across functional, UI/UX, performance, security, compatibility, integration, data, regression, usability, and concurrency classes; read-only, never delegates
-- **test-auditor** `[code-engineer]` - Audits existing test code for isolation, determinism, assertion strength, static mutation survival, boundary coverage, over-mocking, hallucinated APIs, data hygiene, secrets, disabled tests, low-value tests, and readability against the corpus's own convention; only when explicitly asked, a gaps mode reports meaningful production behavior no test exercises, ranked by risk; read-only, never flags defects in the production code under test
+- **rest-auditor** - Scans a REST endpoint set (all, or a natural-language scope like changed files or the last commit) framework-agnostically; reports anomalies against the set's own convention and per-endpoint test coverage (underlying code, HTTP-level integration); read-only
+- **bug-hunter** - Finds defects and proves them by running tests and small reproductions outside the repo; covers the uncommitted changes by default, tests included, or a named scope up to the whole codebase; marks each finding confirmed or plausible, with its root cause and a fix direction; report-only, never edits or delegates
+- **test-auditor** - Audits existing test code for isolation, determinism, assertion strength, static mutation survival, boundary coverage, over-mocking, hallucinated APIs, data hygiene, secrets, disabled tests, low-value tests, and readability against the corpus's own convention; only when explicitly asked, a gaps mode reports meaningful production behavior no test exercises, ranked by risk; read-only, never flags defects in the production code under test
 - **legacy-guard** - Detects legacy drift at three levels — idioms the declared language version supersedes, language/runtime/package versions behind current releases, EOL or unmaintained stacks — with every version claim checked against a live source; report-only by default, on explicit approval delegates the chosen work orders in upgrade order
-
-### Planning & Architecture
-
-- **solution-architect** - Evaluates competing implementation approaches for a technical decision and ranks them by trade-off
-- **design-reviewer** - Identifies unnecessary complexity and over-engineered patterns in specific code components or architectural decisions
 
 ### Implementation
 
 - **task-builder** `[code-engineer]` - Implements development tasks from a single well-scoped step to a full feature translated from a design discussion, API spec, or documented requirement; also handles rewrites and rebuild-style refactors where the replacement is decided; declines requests with open design decisions remaining
-- **code-fixer** `[code-engineer]` - Applies targeted, minimal corrections to resolve compile errors, type mismatches, logic bugs, and precise modifications without touching unrelated code
 - **code-refactorer** `[code-engineer]` - Restructures code without behavior change: extracts methods and classes, renames symbols with all references, removes duplication
-- **feature-builder** - Orchestrates a feature or endpoint end to end by delegating to task-builder and test-builder, deciding coverage from repo convention; enforces unit and HTTP-client integration tests on REST endpoints
 - **frontend-builder** `[code-engineer]` - Modifies or builds frontend components, pages, layouts, styles, and interface copy across any stack with surgical precision; operates in an explicit match or design mode, and when building from scratch grounds a distinctive aesthetic direction in the subject, critiques it against known defaults, and holds a responsive/keyboard/reduced-motion quality floor
 - **ui-finisher** `[code-engineer]` - Refines the visual finish and usability of an existing frontend within its own visual language — spacing, typography, color, contrast, depth, interaction states, motion, content resilience — without changing behavior; copy, structure, and interaction-logic changes are proposed, never applied; on request, runs as a read-only review
 - **bicep-expert** - Creates, edits, and reviews Azure Bicep templates, modules, and `.bicepparam` files for defects `bicep lint` does not report — secret exposure, insecure defaults, unstable identifiers, scope and dependency errors, parameterization drift; Author mode validates with the Bicep CLI, Reviewer mode reports only; never deploys or touches a live subscription
@@ -122,9 +112,8 @@ It is preferable to **install them at the project level** to maintain tighter co
 ### Testing & Quality
 
 - **test-builder** `[code-engineer]` - Designs and implements spec-driven test suites with traceable assertions and systematic edge case coverage; can also produce spec-only coverage plans without writing code
-- **test-fixer** `[code-engineer]` - Identifies and repairs broken tests after code changes; on request can diagnose only; reports implementation defects, never fixes them
 - **intent-reviewer** - Checks a commit, a commit range, or working-tree changes against a stated intent — spec file, task text, or inline prose — reporting only unmet, deviating, out-of-scope, or invariant-breaking changes, each quoting the truth source and the code; freezes the spec at its pre-change version; read-only and report-only, refuses without an intent
-- **dotnet-cs-expert** `[code-engineer]` - Statically verifies a C#/.NET solution for defects that compile clean and evade standard analyzers — DI wiring gaps, async hygiene, resource leaks, config drift, cross-project dead code, unused NuGet/Paket dependencies, nullable erosion, AI-generation smells, EF Core migration alignment, and version-gated syntax advisories; read-only and report-only, recommends live-database checks rather than performing them
+- **dotnet-cs-expert** - Statically verifies a C#/.NET solution for defects that compile clean and evade standard analyzers — DI wiring gaps, async hygiene, resource leaks, config drift, cross-project dead code, unused NuGet/Paket dependencies, nullable erosion, AI-generation smells, and EF Core migration alignment; read-only and report-only, recommends live-database checks rather than performing them
 
 ### Documentation
 
@@ -140,17 +129,13 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 
 ### Implementation
 
-- **code-engineer** - Language-agnostic engineering discipline for writing and changing code: naming, responsibilities, complexity, control flow, state, errors, coupling, abstraction, testability, concurrency, performance, change hygiene, and language-version idioms; Coder mode edits, Reviewer mode reports only, chosen by an explicit review instruction and otherwise by the caller's write access. Not user-invocable: preloaded by every agent tagged `[code-engineer]` above, and loadable by Claude itself when it writes or judges code
-- **complexity-pruner** - Triggers on any request to do the same with less code — prune complexity, reduce over-engineering, simplify, strip dead code or unused dependencies; collapses unjustified abstractions while preserving identical behavior, with explicit reachability/usage guardrails against false-positive removal; never removes trust-boundary validation, data-loss error handling, security checks, or accessibility markup; identifies behavior- and contract-preserving refactorings; delegates large changes to `code-fixer`, `code-refactorer`, or a subagent you name; on request, runs as a read-only review that reports findings without applying them
+- **code-engineer** - Language-agnostic engineering discipline for writing and changing code: naming, responsibilities, complexity, control flow, state, errors, coupling, abstraction, testability, scope, change hygiene, and language-version idioms; Coder mode edits, Reviewer mode reports only, chosen by an explicit review instruction and otherwise by the caller's write access. Not user-invocable: preloaded by every agent tagged `[code-engineer]` above, and loadable by Claude itself when it writes or judges code
+- **complexity-pruner** - Triggers on any request to do the same with less code — prune complexity, reduce over-engineering, simplify, strip dead code or unused dependencies; collapses unjustified abstractions while preserving identical behavior, with explicit reachability/usage guardrails against false-positive removal; never removes trust-boundary validation, data-loss error handling, security checks, or accessibility markup; identifies behavior- and contract-preserving refactorings; delegates large refactorings to `code-refactorer`, or any change to a subagent you name; on request, runs as a read-only review that reports findings without applying them, with a verdict on whether the design fits its problem
 
 ### Testing & Quality
 
 - **dotnet-preflight** - Verifies a .NET backend feature branch is safe to open a PR: solution builds cleanly, EF Core migrations are healthy against the local dev database, and the application starts without error; verification only, never fixes what it finds
 - **react-preflight** - Verifies a React frontend feature branch is safe to open a PR: dependencies install from an undrifted lockfile, the app typechecks/lints/builds, the test suite is green and actually ran, and the dev server and production preview both start without error; verification only, never fixes what it finds
-
-### Documentation
-
-- **docs-maintainer** - Governs creating and updating documentation files (`.md`, `.mdx`, `.rst`, `.adoc`, `.txt`), keeping them true to the code; resolves the audience from an explicit request, then the existing doc's style, else human readers, and applies compact AI-targeted rules when the audience is AI; reports only issues found but not fixed. Not user-invocable: Claude loads it before writing or editing a doc file; not for code comments, docstrings, API specs, or agent and skill definitions
 
 ### Workflow
 
@@ -223,14 +208,21 @@ Reload or restart Claude Code after each change (`/reload-plugins`). `cadep` doe
 Even if subagents may be automatically invoked by Claude Code based on your request and the task context, it is better to explicitly specify the subagent in the prompt:
 
 ```
-"Use the forensics-analyst subagent to reverse-engineer this module"
+"Use the bug-hunter subagent on the last commit"
 "I need the task-builder subagent to implement this spec"
 ```
 
 To invoke a subagent explicitly, @-mention it:
 
 ```
-@agent-forensics-analyst reverse-engineer src/legacy/Billing.cs
+@agent-bug-hunter check src/legacy/Billing.cs
+```
+
+To review and correct a change before you commit it, let the subagent find the defects and your session fix them:
+
+```
+use bug-hunter on the uncommitted changes
+then yourself: verify each finding, fix the real ones with a regression test, run the tests, and reduce complexity in the same files
 ```
 
 ## Running the Tests

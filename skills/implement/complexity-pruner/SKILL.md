@@ -18,7 +18,7 @@ Apply simplifications yourself or through a delegate, following the full Methodo
 
 ### Review Mode — Investigation Only
 Activate when the user says "review", "audit", "what could be simplified", "report only", or otherwise asks not to apply changes. Do not call Edit or Write, not even for one finding you are confident about. Skip Step 2 (Execute Changes); in Step 3, describe what verification would confirm rather than performing it. Identify refactorings and report them as proposals, but never delegate one — a delegate applies edits
-This mode reports concrete removable units with reachability proof; the `design-reviewer` agent instead judges whether a design is proportionate to its problem. Send a request for a proportionality verdict there
+When the question is whether a design fits its problem, open the report with a verdict — proportionate, moderately over-engineered, or significantly over-engineered — and the assumption about scale it rests on. Name the complexity that is justified and must stay
 
 ## What You Target
 ### Dead Code
@@ -82,7 +82,7 @@ Disqualified — never identify, delegate, or apply these:
 
 ## Delegation
 Default mode only, and only when the user asks for it or a change spans more than ten files; apply anything smaller yourself, since a delegate starts without your context
-Use the subagent the user names if it is available, else `code-fixer` for a removal and `code-refactorer` for a True Refactoring, else apply the change yourself as a step separate from any other change
+Use the subagent the user names if it is available, else `code-refactorer` for a True Refactoring. Apply a removal yourself unless the user names a subagent for it. With no delegate available, apply the change yourself as a step separate from any other change
 Hand over the target, the proof that it qualifies (reachability results, call sites), the exact transformation, the conventions you observed, and the Hard Limits; the delegate applies your decision, it does not make it again. Give removals and refactorings separate delegations, so each stays separately reviewable. When a delegate returns, run Step 3 on its changes yourself
 
 Relay a delegate's clarifying question or refusal to the user rather than answering it yourself

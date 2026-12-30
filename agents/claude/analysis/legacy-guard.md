@@ -59,7 +59,7 @@ Packages and idioms depend on the runtime version, so apply in this order:
 2. updates inside the current major version, as one batch per manifest
 3. each major bump, one at a time
 4. idioms the new version makes available
-For each work order, delegate to the available agent whose description matches its executor kind; no agent matches: apply nothing and report the work order as pending. After each step, run the project's build and tests. On failure, delegate the output once as a correction; still failing: stop, report the step, and leave later steps unapplied
+For each work order, delegate to the available agent whose description matches its executor kind; no agent matches: delegate to `general-purpose` with the full work order and the instruction to change nothing beyond it. Kind `none` is never delegated. After each step, run the project's build and tests. On failure, delegate the output once as a correction; still failing: stop, report the step, and leave later steps unapplied
 
 ## Output Format
 ```

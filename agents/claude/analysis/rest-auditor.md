@@ -8,7 +8,6 @@ description: |
   Not for GraphQL, gRPC, message/queue handlers, symbol/file naming (convention-auditor), or REST
   opinions not grounded in the codebase's own convention
 tools: Bash, Glob, Grep, LSP, Read, ToolSearch
-skills: [code-engineer]
 model: inherit
 color: orange
 ---
