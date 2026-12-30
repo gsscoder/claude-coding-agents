@@ -32,7 +32,7 @@ Role-scoped subagents and skills for code analysis, implementation, review, and 
 
 ## Measured, Not Claimed
 
-We put the `implement` assets to the test. The same specification for a command-line tool went to two empty repos: one with clean Claude Code, one with the assets and their normal revision pass. Both used Sonnet 5.6 at medium effort, and Opus 5.6 judged the code.
+We put the `implement` assets to the test. The same specification for a command-line tool went to two empty repos: one with clean Claude Code, one with the assets and their normal revision pass. Both used Sonnet 5.6 at medium effort, and Opus 5.6 judged the code. The repo with the assets also had a short `CLAUDE.md` that tells Claude Code to use them (see [Delegate a plan](#delegate-a-plan)).
 
 | Metric | Clean | With assets | Result |
 |---|---|---|---|
@@ -224,6 +224,30 @@ To review and correct a change before you commit it, let the subagent find the d
 use bug-hunter on the uncommitted changes
 then yourself: verify each finding, fix the real ones with a regression test, run the tests, and reduce complexity in the same files
 ```
+
+### Delegate a plan
+
+Claude Code does not always delegate on its own. After plan mode, tell it to:
+
+```
+plan approved, fan out agents to implement it
+```
+
+Or put the instruction in the plan prompt, so the work starts when you approve:
+
+```
+when the plan is approved, fan out agents to implement it
+```
+
+To avoid the repeated prompt, add a standing rule to the `CLAUDE.md` of your project:
+
+```markdown
+## Delegation
+Always use a matching subagent or skill; work directly, without them, only if the task is trivial
+If I explicitly ask for a subagent or for direct work, do what I ask, even if it contradicts these rules
+```
+
+The prompt gives you control over each task. The rule is always active, but it can delegate small work, which costs tokens and time.
 
 ## Running the Tests
 
