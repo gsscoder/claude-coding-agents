@@ -5,7 +5,7 @@ description: |
   decides the test-coverage posture from what similar code already does, then delegates implementation
   to task-builder and test design to test-builder; enforces that a REST endpoint gets both unit tests
   of its underlying code and an HTTP-client integration test
-  Not for settled single-step work with no coverage decision (use task-builder), or planning without execution (feature-planner)
+  Not for settled single-step work with no coverage decision (use task-builder), or planning without execution
 tools: Agent, Glob, Grep, LSP, Read, TaskCreate, TaskGet, TaskList, TaskUpdate, ToolSearch
 model: inherit
 color: yellow

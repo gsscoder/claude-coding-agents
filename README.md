@@ -14,10 +14,9 @@
 > cadep repo set-url <alias> gsscoder/slopless-kit
 > ```
 
-> [!IMPORTANT]
-> The [Wiki](https://github.com/gsscoder/slopless-kit/wiki) is now complete and up to date. Read it for a deeper understanding of the agents and skills
+The [Wiki](https://github.com/gsscoder/slopless-kit/wiki) is now complete and up to date. Read it for a deeper understanding of the agents and skills
 
-Role-scoped subagents and skills for code analysis, planning, implementation, review, and testing. Each one has a narrow scope, the minimum tool grants, and explicit "Not for" boundaries. They are mainly tested on [Claude Code](https://claude.com/claude-code).
+Role-scoped subagents and skills for code analysis, architecture, implementation, review, and testing. Each one has a narrow scope, the minimum tool grants, and explicit "Not for" boundaries. They are mainly tested on [Claude Code](https://claude.com/claude-code).
 
 **Every definition is linted.** A mistake in the frontmatter can make Claude Code skip an agent or ignore a setting, with no visible error. [Automated tests](#running-the-tests) check each agent and skill against the Claude Code spec and the rules of this repo, and run the official `claude plugin validate`
 
@@ -27,7 +26,7 @@ Role-scoped subagents and skills for code analysis, planning, implementation, re
 
   <source media="(prefers-color-scheme: light)" srcset="docs/pipeline-light.png">
 
-  <img alt="Agent lifecycle map in six stages — understand, plan, build, review, fix, verify — with the agents available at each stage, which ones edit code, report only, or do both, the delegations between them, and the main path: feature-planner fans out to task-builder and test-builder, then complexity-pruner, code-fixer, a session reset, intent-reviewer and fact-checker" src="docs/pipeline-light.png" width="100%">
+  <img alt="Agent lifecycle map in six stages — understand, plan, build, review, fix, verify — with the agents available at each stage, which ones edit code, report only, or do both, the delegations between them, and the main path: task-builder and test-builder, then complexity-pruner, code-fixer, a session reset, and intent-reviewer" src="docs/pipeline-light.png" width="100%">
 
 </picture>
 
@@ -55,7 +54,7 @@ Main changes since v1.5.0
 - `implement` agents and skills reviewed for Opus 5.6 and Sonnet 5.6: fewer redundant rules, fewer needless stops, and complete reports
 - Both `implement` skills are slimmer, and gain a reachability search method, a verification-failure rule, and a budget on what one run reports or applies
 - `test-builder` now picks a test level, enforces determinism, and proves every test can fail; `test-fixer` records a pass/fail baseline and may never weaken an assertion or adapt a test to a defect
-- `strategy-planner` and `complexity-pruner` are now skills, not agents
+- `feature-planner`, `strategy-planner`, and `task-completer` are removed: to plan, use the plan mode of your coding agent. `fact-checker` is removed: a short prompt does the same comparison. `complexity-pruner` is now a skill, not an agent
 
 ## Versioning
 
@@ -109,8 +108,6 @@ It is preferable to **install them at the project level** to maintain tighter co
 
 - **solution-architect** - Evaluates competing implementation approaches for a technical decision and ranks them by trade-off
 - **design-reviewer** - Identifies unnecessary complexity and over-engineered patterns in specific code components or architectural decisions
-- **feature-planner** - Plans implementation changes for a submitted feature description; identifies affected files, required changes, sequencing, and risks; can also review feature scope and codebase impact without planning implementation steps
-- **task-completer** `[code-engineer]` - Systematically recovers from failed tasks by learning from past attempts and identifying root causes
 
 ### Implementation
 
@@ -127,7 +124,6 @@ It is preferable to **install them at the project level** to maintain tighter co
 - **test-builder** `[code-engineer]` - Designs and implements spec-driven test suites with traceable assertions and systematic edge case coverage; can also produce spec-only coverage plans without writing code
 - **test-fixer** `[code-engineer]` - Identifies and repairs broken tests after code changes; on request can diagnose only; reports implementation defects, never fixes them
 - **intent-reviewer** - Checks a commit, a commit range, or working-tree changes against a stated intent — spec file, task text, or inline prose — reporting only unmet, deviating, out-of-scope, or invariant-breaking changes, each quoting the truth source and the code; freezes the spec at its pre-change version; read-only and report-only, refuses without an intent
-- **fact-checker** - Compares exactly two inputs — assertions, documentation, code, or test output — for semantic, structural, or behavioral consistency; declines anything other than a single pair
 - **dotnet-cs-expert** `[code-engineer]` - Statically verifies a C#/.NET solution for defects that compile clean and evade standard analyzers — DI wiring gaps, async hygiene, resource leaks, config drift, cross-project dead code, unused NuGet/Paket dependencies, nullable erosion, AI-generation smells, EF Core migration alignment, and version-gated syntax advisories; read-only and report-only, recommends live-database checks rather than performing them
 
 ### Documentation
@@ -146,10 +142,6 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 
 - **code-engineer** - Language-agnostic engineering discipline for writing and changing code: naming, responsibilities, complexity, control flow, state, errors, coupling, abstraction, testability, concurrency, performance, change hygiene, and language-version idioms; Coder mode edits, Reviewer mode reports only, chosen by an explicit review instruction and otherwise by the caller's write access. Not user-invocable: preloaded by every agent tagged `[code-engineer]` above, and loadable by Claude itself when it writes or judges code
 - **complexity-pruner** - Triggers on any request to do the same with less code — prune complexity, reduce over-engineering, simplify, strip dead code or unused dependencies; collapses unjustified abstractions while preserving identical behavior, with explicit reachability/usage guardrails against false-positive removal; never removes trust-boundary validation, data-loss error handling, security checks, or accessibility markup; identifies behavior- and contract-preserving refactorings; delegates large changes to `code-fixer`, `code-refactorer`, or a subagent you name; on request, runs as a read-only review that reports findings without applying them
-
-### Planning & Architecture
-
-- **strategy-planner** - Triggers on any intent to plan before execution; analyzes project state and produces strategic plans and roadmaps, high-level by default, multi-step on request; single-feature requests go to `feature-planner`. Waits for explicit user approval before anything is executed or saved. An alternative to the `/plan` mode of coding agents, or a replacement where an agent has no such mode: in Claude Code, it does not jump into implementation, so you can change model or effort, and name the subagents to use, in a dedicated next prompt
 
 ### Testing & Quality
 
