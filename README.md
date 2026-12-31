@@ -58,7 +58,7 @@ Main changes since v1.5.0
 - `bug-hunter` now covers uncommitted changes by default, runs tests and reproductions to confirm what it finds, and gives each finding a root cause and a fix direction
 - `implement` agents and skills reviewed for Opus 5.6 and Sonnet 5.6: fewer redundant rules, fewer needless stops, complete reports, and a budget on what one run applies
 - `test-builder` now picks a test level, enforces determinism, and proves every test can fail
-- Removed, because current models and coding agents do the work without them: `feature-planner`, `strategy-planner`, `task-completer`, `solution-architect` (use plan mode), `fact-checker`, `code-analyst`, `forensics-analyst`, `feature-builder`, `code-fixer`, `test-fixer` (ask directly), `design-reviewer` (use `complexity-pruner` in review mode), and `docs-maintainer`. `complexity-pruner` is now a skill, not an agent
+- Removed, because current models and coding agents do the work without them: `feature-planner`, `strategy-planner`, `task-completer`, `solution-architect` (use plan mode), `fact-checker`, `code-analyst`, `forensics-analyst`, `feature-builder`, `code-fixer`, `test-fixer` (ask directly), and `design-reviewer` (use `complexity-pruner` in review mode). `complexity-pruner` is now a skill, not an agent
 
 ## Versioning
 
@@ -140,6 +140,10 @@ Skills are grouped by category in the repo only; Claude Code loads a skill only 
 
 - **dotnet-preflight** - Verifies a .NET backend feature branch is safe to open a PR: solution builds cleanly, EF Core migrations are healthy against the local dev database, and the application starts without error; verification only, never fixes what it finds
 - **react-preflight** - Verifies a React frontend feature branch is safe to open a PR: dependencies install from an undrifted lockfile, the app typechecks/lints/builds, the test suite is green and actually ran, and the dev server and production preview both start without error; verification only, never fixes what it finds
+
+### Documentation
+
+- **docs-maintainer** - Rules for documentation files (README, guides, reference, docs for AI agents) that stay true to the code: audience detection, a compact style for AI-targeted docs, scope discipline; not for code comments, API specs, or agent and skill definitions. Not user-invocable: Claude loads it before it writes or edits a doc file
 
 ### Workflow
 
