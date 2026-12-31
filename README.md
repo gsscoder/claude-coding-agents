@@ -32,19 +32,23 @@ Role-scoped subagents and skills for code analysis, implementation, review, and 
 
 ## Measured, Not Claimed
 
-We put the `implement` assets to the test. The same specification for a command-line tool went to two empty repos: one with clean Claude Code, one with the assets and their normal revision pass. Both used Sonnet 5.6 at medium effort, and Opus 5.6 judged the code. The repo with the assets also had a short `CLAUDE.md` that tells Claude Code to use them (see [Delegate a plan](#delegate-a-plan)).
+We put the `implement` assets to the test. The same specification for a command-line tool went to two empty repos. One got clean Claude Code and one prompt. The other got the assets, plan mode, a fan out to subagents and a revision pass. Both used Sonnet 5.6 at medium effort, and Opus 5.6 judged the code. The repo with the assets also had a short `CLAUDE.md` that tells Claude Code to use them (see [Delegate a plan](#delegate-a-plan)).
 
 | Metric | Clean | With assets | Result |
 |---|---|---|---|
-| Structural erosion (share of complexity in complex functions, lower is better) | 0.562 | 0.122 | **78% lower** |
-| Functions with cyclomatic complexity over 10 | 4 | 1 | **75% fewer** |
-| Average function length, in lines | 12.9 | 7.8 | **39% shorter** |
-| Code blocks to change for five new features | 23 | 16 | **30% lower** |
-| Tests | 0 | 38 | **only with assets** |
+| Structural erosion (share of complexity in complex functions, lower is better) | 0.562 | 0.000 | **no function above 10** |
+| Highest cyclomatic complexity | 19 | 10 | **47% lower** |
+| Average function length, in lines | 12.9 | 9.4 | **27% shorter** |
+| Redundant code | 2.6% | 0.2% | **91% lower** |
+| Confirmed minor defects | 7 | 4 | **3 fewer** |
+| Tests | 0 | 58 | **only with assets** |
 
-Smaller functions, simpler logic, tests included: code that you can review and change with less effort.
+Smaller functions, simpler logic, fewer defects, tests included: code that you can review and change with less effort.
 
-To be fair: the two programs are equal in correctness (62 of 62 requirements, seven minor defects each), the version with assets has 10% more code, and this is one run per repo. It is a strong sign, not a proof. The [full report](evals/m01-implement/index.html) has every prompt and number, so you can repeat the test (download it and open it in a browser).
+To be fair: both programs meet all 62 requirements, the version with assets has 30% more code and needs slightly more changes for five new features (34 code blocks against 32), and this is one run per repo. It is a strong sign, not a proof. The reports have every prompt and number, so you can repeat the test (download them and open them in a browser):
+
+- [Milestone 02 report](evals/claude/m02-implement.html): the numbers above
+- [Milestone 01 report](evals/claude/m01-implement.html): the earlier run
 
 ## What's New
 
