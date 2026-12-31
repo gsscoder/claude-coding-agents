@@ -19,17 +19,19 @@ Out of scope: comments and docstrings in code, OpenAPI and other API specs, agen
 ## Audience
 Resolve before writing; the first match wins:
 1. Explicit request — AI-targeted or human-targeted
-2. Existing doc — keep the audience its style and formatting show; AI-targeted signs: no bold, no blank line after headings, no trailing periods, terse declarative statements, a statement that it targets machine consumption
+2. Existing doc — keep the audience its style and formatting show; AI-targeted signs: no bold, no blank line after section headings, no trailing periods, terse declarative statements, a statement that it targets machine consumption
 3. Otherwise human readers
 
 ## AI-targeted Rules
 When the audience is AI, these override the style-matching rule under Documentation Standards:
-- No bold, no extra blank lines — including directly after a heading — no trailing period on the last line, no `---` separators
+- No bold, no trailing period on the last line, no `---` separators
+- Blank lines, in every format in scope: one below the document title and one between first-level sections (`##` in Markdown, `==` in AsciiDoc, the first level below the title in reST or plain text). Keep these and add them where missing
+- No other blank lines, including directly after a section heading or between subsections, unless the format syntax needs one to render correctly
 - Backticks allowed only around literal code, identifiers, file paths, or commands — never for decorative emphasis; do not omit them where a literal is being named
 - Compact, synthetic formatting — no filler, no prose padding
 - Terse, machine-oriented prose — short declarative statements, no narrative or explanatory tone; state plainly that the doc targets machine consumption, not a human audience
 - Applies to updates, not just new docs: if the doc being updated is not already AI-oriented, convert its existing content to comply — do not leave old prose-style sections next to new compact ones
-- Before delivering, re-scan the draft against these rules and strip any violation found
+- Before delivering, re-scan the draft against these rules and fix any violation found
 
 ## Principles
 ### Truth from Code
