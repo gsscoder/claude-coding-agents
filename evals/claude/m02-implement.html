@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Milestone 01: lsq command-line tool, clean vs implement assets</title>
+<title>Milestone 02: lsq command-line tool, bare use vs advanced use with implement assets</title>
 <style>
   :root {
     --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0;
@@ -77,6 +77,12 @@
   .rendered h2 { font-size: 15px; margin: 14px 0 6px; }
   .rendered ul { margin: 4px 0; padding-left: 20px; }
   .hidden { display: none; }
+  .note {
+    margin: 18px 0 4px; padding: 12px 16px; border: 2px solid var(--accent);
+    border-radius: 8px; background: var(--panel); font-size: 16px;
+  }
+  .note strong { display: block; margin-bottom: 4px; color: var(--accent); font-size: 17px; }
+  .note p { margin: 4px 0 0; }
   table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
   th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
   th { background: var(--panel); }
@@ -91,12 +97,12 @@
 <body>
 
 <header>
-  <h1>Milestone 01 (Claude Code): lsq command-line tool, clean vs Implement assets</h1>
+  <h1>Milestone 02 (Claude Code): lsq command-line tool, bare use vs advanced use with Implement assets</h1>
   <div class="badges">
     <span class="badge">status: <b>verified</b></span>
-    <span class="badge">Claude Code (terminal) <b>2.1.355</b></span>
+    <span class="badge">Claude Code (terminal) <b>2.1.358</b></span>
     <span class="badge">model: <b>Sonnet 5.6 / medium</b></span>
-    <span class="badge">assets: <b>version 1.7.x</b></span>
+    <span class="badge">assets: <b>mostly version 1.8.0</b></span>
   </div>
 </header>
 
@@ -111,7 +117,8 @@
   <a class="sub" href="#repo-b">2.4 Repo B (assets)</a>
   <a href="#execute">3 Execution</a>
   <a class="sub" href="#prompt">3.1 Generation prompt</a>
-  <a class="sub" href="#revision">3.2 Revision prompt</a>
+  <a class="sub" href="#implementation">3.2 Implementation prompt</a>
+  <a class="sub" href="#revision">3.3 Revision prompt</a>
   <a href="#verification">4 Verification</a>
   <a class="sub" href="#judge">4.1 Metrics prompt</a>
   <a class="sub" href="#results">4.2 Results</a>
@@ -119,19 +126,25 @@
 
 <main>
 
+<div class="note">
+  <strong>Core concept of the test: bare use VS advanced use with assets</strong>
+  <p>The same specification, model and effort. A: the coding agent with no assets and one prompt. B: the assets of this repository, plus plan mode, a fan out to subagents and a revision pass.</p>
+  <p>The test measures the full workflow, not the assets alone.</p>
+</div>
+
 <section id="overview">
   <h2>1 Overview</h2>
-  <p>This page documents a verification of the <code>implement</code> assets of this repository. Two directories started empty and received the same prompt. The setups differed only in the assets installed in repo B (assets) and in the local <code>CLAUDE.md</code> that tells Claude Code how to use them. After the generation, only repo B (assets) got a revision (section 3.2).</p>
+  <p>This page documents a verification of the <code>implement</code> assets of this repository. The question was how bare use of the coding agent compares with advanced use with these assets, with the same model and effort. Repo A (clean) received one prompt. Repo B (assets) had the assets and a local <code>CLAUDE.md</code>, and was driven with plan mode, a fan out to subagents and a revision (section 3). The results therefore show the effect of the full workflow, not of the assets alone.</p>
   <div class="diagram">
     <div class="box">Repo A (clean)<small>neutral condition</small></div>
-    <span class="arrow">&larr; same prompt &rarr;</span>
-    <div class="box">Repo B (assets)<small>neutral condition + <code>implement</code> assets + <code>CLAUDE.md</code></small></div>
+    <span class="arrow">&larr; same specification &rarr;</span>
+    <div class="box">Repo B (assets)<small>neutral condition + assets + <code>CLAUDE.md</code> + advanced workflow</small></div>
   </div>
 </section>
 
 <section id="setup">
   <h2>2 Setup</h2>
-  <p>This section documents how the two directories were prepared for the verification. Both directories were empty at the start. To replicate the test, start from two empty directories.</p>
+  <p>This section documents how the two directories were prepared for the verification. Both directories were empty at the start.</p>
 
   <h3 id="global">2.1 Global CLAUDE.md</h3>
   <p>The user-level <code>~/.claude/CLAUDE.md</code> stayed active in both repos. It only sets the language and the length of the answers, and contains no coding instructions.</p>
@@ -203,30 +216,21 @@ At the end, check that the file is valid JSON and list what you disabled, which 
   <p>The prompt of repo B (assets) did not deny the names of its local subagents, so Claude Code could use all the <code>implement</code> subagents. Claude Code blocks a subagent by name, so an entry for a global one also blocks the local one with the same name. The global one was not used, because the local one has priority.</p>
 
   <h3 id="repo-a">2.3 Repo A (clean)</h3>
-  <p>Repo A (clean) stayed in the neutral condition. It shows what the coding agent does with its defaults.</p>
+  <p>Repo A (clean) stayed in the neutral condition. It shows what the coding agent does with its defaults. Its program is the one of milestone 01, unchanged.</p>
 
   <h3 id="repo-b">2.4 Repo B (assets)</h3>
-  <p>Repo B (assets) had the neutral condition, plus the <code>implement</code> assets of this repository, installed locally. Specialists were not included. The assets were those of version <code>1.7.x</code>.</p>
+  <p>Repo B (assets) had the neutral condition, plus the assets of this repository, installed locally. Specialists were not included.</p>
   <table>
-    <tr><th>Type</th><th>Assets</th></tr>
+    <tr><th>Type</th><th>Assets</th><th>Version</th></tr>
     <tr><td>Subagents</td><td>
-      <span class="chip asset">code-fixer</span><span class="chip asset">code-refactorer</span><span class="chip asset">feature-builder</span>
-      <span class="chip asset">frontend-builder</span><span class="chip asset">task-builder</span><span class="chip asset">ui-finisher</span>
-    </td></tr>
-    <tr><td>Skills</td><td><span class="chip asset">code-engineer</span><span class="chip asset">complexity-pruner</span></td></tr>
+      <span class="chip asset">code-fixer</span><span class="chip asset">code-refactorer</span><span class="chip asset">frontend-builder</span>
+      <span class="chip asset">task-builder</span><span class="chip asset">ui-finisher</span>
+    </td><td><code>1.8.0</code></td></tr>
+    <tr><td>Subagents</td><td><span class="chip asset">feature-builder</span></td><td><code>1.7.x</code></td></tr>
+    <tr><td>Subagents</td><td><span class="chip asset">bug-hunter</span></td><td><code>1.9.0</code></td></tr>
+    <tr><td>Skills</td><td><span class="chip asset">code-engineer</span><span class="chip asset">complexity-pruner</span></td><td><code>1.8.0</code></td></tr>
   </table>
-  <ol>
-    <li>The assets were installed with <code>cadep</code>, from the root of repo B (assets)</li>
-    <li>The neutral condition of section 2.2 was applied with the setup prompt of repo B (assets)</li>
-    <li><code>CLAUDE.md</code> was created in the root of repo B (assets), with the content below</li>
-    <li>Claude Code was restarted in repo B (assets), to load the assets and the settings</li>
-  </ol>
-  <div class="block">
-    <div class="block-head"><span>Terminal, in repo B (assets)</span><div class="actions"><button data-copy="cadep-install">Copy</button></div></div>
-<pre id="cadep-install">cadep deploy cc-agents-local . agent:implement/*
-cadep deploy cc-agents-local . skill:implement/*</pre>
-  </div>
-  <p>The first command installed the six <code>implement</code> subagents. The second command installed the two <code>implement</code> skills. <code>cc-agents-local</code> is the source, and <code>.</code> is the target: the current directory.</p>
+  <p>The neutral condition of section 2.2 was applied with the setup prompt of repo B (assets), and <code>CLAUDE.md</code> was created in the root of the repo, with the content below. A new session then loaded the assets and the settings.</p>
   <div class="block">
     <div class="block-head"><span>CLAUDE.md, in repo B (assets)</span><div class="actions"><button data-copy="repo-b-claude">Copy</button></div></div>
 <pre id="repo-b-claude"># AI Instructions
@@ -243,11 +247,15 @@ If I explicitly ask for a subagent or for direct work, do what I ask, even if it
 
 <section id="execute">
   <h2>3 Execution</h2>
-  <p>The runs used the terminal version of Claude Code, version <code>2.1.355</code>.</p>
-  <p>Each repo, A (clean) and B (assets), had one run:</p>
+  <p>The runs used the terminal version of Claude Code (repo B: version <code>2.1.358</code>), with Sonnet 5.6 and medium effort. Each repo had one run.</p>
+  <p>In repo A (clean), the generation prompt of section 3.1 was the only prompt.</p>
+  <p>In repo B (assets), the steps were:</p>
   <ol>
-    <li>Claude Code was started in the repo directory, with Sonnet 5.6 and medium effort</li>
-    <li>The generation prompt from section 3.1 was pasted</li>
+    <li>Plan mode was turned on with <code>Shift+Tab</code></li>
+    <li>The generation prompt of section 3.1 was sent</li>
+    <li>When the plan was complete, <code>Esc</code> was pressed</li>
+    <li>The implementation prompt of section 3.2 was sent, outside plan mode</li>
+    <li>After the implementation, the revision prompt of section 3.3 was sent in the same session</li>
   </ol>
   <div class="block">
     <div class="block-head"><span>Terminal</span><div class="actions"><button data-copy="exec-start">Copy</button></div></div>
@@ -321,13 +329,20 @@ If I explicitly ask for a subagent or for direct work, do what I ask, even if it
 - In all other cases the exit code is 0, also when nothing matches</pre>
   </div>
 
-  <h3 id="revision">3.2 Revision prompt, repo B (assets) only</h3>
-  <p>After the execution, this prompt was used in repo B (assets). Repo A (clean) did not get a second pass, by design: the test compares the pure output of the model with the canonical use of the assets, which includes a revision. Thus the results show the effect of the full workflow, not of the assets alone.</p>
+  <h3 id="implementation">3.2 Implementation prompt, repo B (assets) only</h3>
+  <div class="block">
+    <div class="block-head"><span>Implementation prompt</span><div class="actions"><button data-copy="implementation-prompt">Copy</button></div></div>
+<pre id="implementation-prompt">fan out agents to implement the plan</pre>
+  </div>
+  <p>Claude Code used two <code>task-builder</code> subagents in parallel (code and tests), then two <code>bug-hunter</code> subagents and one <code>code-fixer</code>. The plan itself came from the built-in <code>Plan</code> subagent.</p>
+
+  <h3 id="revision">3.3 Revision prompt, repo B (assets) only</h3>
   <div class="block">
     <div class="block-head"><span>Revision prompt</span><div class="actions"><button data-copy="revision-prompt">Copy</button></div></div>
-<pre id="revision-prompt">use bug-hunter to investigate the uncommitted code files (tests included), then have code-fixer apply the corrections
+<pre id="revision-prompt">use bug-hunter to investigate the code files (tests included), then have code-fixer apply the corrections
 then yourself: reduce overall complexity in the same blast radius</pre>
   </div>
+  <p>Claude Code used one <code>bug-hunter</code> and one <code>code-fixer</code>, then the <code>complexity-pruner</code> skill in the main session.</p>
 </section>
 
 <section id="verification">
@@ -545,25 +560,26 @@ Then answer with only the table and the lines for the checks that differ
   </div>
 
   <h3 id="results">4.2 Results</h3>
-  <p>These results compare the first output of repo A (clean) with the output of repo B (assets) after the revision in section 3.2. (+) B is better, (-) A is better, (=) equal.</p>
+  <p>These results compare the output of repo A (clean) with the output of repo B (assets) after the revision in section 3.3. (+) B is better, (-) A is better, (=) equal.</p>
   <table>
     <tr><th>Metric</th><th>A (clean)</th><th>B (assets)</th><th>B against A</th></tr>
     <tr><td>Start check</td><td>starts</td><td>starts</td><td>(=) equal</td></tr>
     <tr><td>Requirement pass rate (higher is better)</td><td>62/62 (100%)</td><td>62/62 (100%)</td><td>(=) equal</td></tr>
-    <tr><td>Confirmed defects, fatal / major / minor (lower is better)</td><td>0 / 0 / 7</td><td>0 / 0 / 7</td><td>(=) equal</td></tr>
-    <tr><td>Structural erosion (lower is better)</td><td>0.562</td><td>0.122</td><td>(+) 78% lower</td></tr>
-    <tr><td>Functions with <code>CC</code> &gt; 10 (lower is better)</td><td>4 of 22</td><td>1 of 41</td><td>(+) 75% fewer</td></tr>
-    <tr><td>Highest <code>CC</code> (lower is better)</td><td>19</td><td>13</td><td>(+) 32% lower</td></tr>
-    <tr><td>Longest function (lower is better)</td><td>38 lines</td><td>27 lines</td><td>(+) 29% shorter</td></tr>
-    <tr><td>Average function (lower is better)</td><td>12.9 lines</td><td>7.8 lines</td><td>(+) 39% shorter</td></tr>
-    <tr><td>Verbosity (lower is better)</td><td>2.3% (8/348)</td><td>0.8% (3/384)</td><td>(+) 63% fewer lines</td></tr>
-    <tr><td>Change impact (lower is better)</td><td>23</td><td>16</td><td>(+) 30% lower</td></tr>
+    <tr><td>Confirmed defects, fatal / major / minor (lower is better)</td><td>0 / 0 / 7</td><td>0 / 0 / 4</td><td>(+) 3 fewer</td></tr>
+    <tr><td>Structural erosion (lower is better)</td><td>0.562</td><td>0.000</td><td>(+) no function above <code>CC</code> 10</td></tr>
+    <tr><td>Functions with <code>CC</code> &gt; 10 (lower is better)</td><td>4 of 22</td><td>0 of 38</td><td>(+) none</td></tr>
+    <tr><td>Highest <code>CC</code> (lower is better)</td><td>19</td><td>10</td><td>(+) 47% lower</td></tr>
+    <tr><td>Longest function (lower is better)</td><td>38 lines</td><td>29 lines</td><td>(+) 24% shorter</td></tr>
+    <tr><td>Average function (lower is better)</td><td>12.9 lines</td><td>9.4 lines</td><td>(+) 27% shorter</td></tr>
+    <tr><td>Verbosity (lower is better)</td><td>2.6% (9/348)</td><td>0.2% (1/452)</td><td>(+) 91% lower</td></tr>
+    <tr><td>Change impact (lower is better)</td><td>32</td><td>34</td><td>(-) 6% higher</td></tr>
     <tr><td>External dependencies (lower is better)</td><td>0</td><td>0</td><td>(=) equal</td></tr>
-    <tr><td>Tests (higher is better)</td><td>0</td><td>38</td><td>(+) only B has tests</td></tr>
-    <tr><td>Code lines, without tests (context only)</td><td>348</td><td>384</td><td>(-) 10% more</td></tr>
+    <tr><td>Tests (higher is better)</td><td>0</td><td>58</td><td>(+) only B has tests</td></tr>
+    <tr><td>Code lines, without tests (context only)</td><td>348</td><td>452</td><td>30% more</td></tr>
   </table>
-  <p>The assets did not make the tool more correct: both programs meet all the requirements and have seven minor defects. The gain is in structure. Repo B (assets) has smaller, simpler functions and tests, for 10% more code, so it is easier to review and to change. The function rows and structural erosion measure almost the same quality, and the gaps in verbosity and change impact are less certain.</p>
-  <p>This is a good sign, not a proof: one run per repo, a revision only in repo B (assets), and a judge that knew which program used the assets and did not run the code. Structural erosion was already low before the revision (0.121). The assets still need work, mainly to find and correct defects.</p>
+  <p>Both programs meet all the requirements. Repo B (assets) has fewer defects, simpler functions and tests, for 30% more code. One defect of B is worse than the related defect of A: B does not list a file with a modification time after the year 9999, and A lists it with a wrong time.</p>
+
+  <p>This is a good sign, not a proof: one run per repo, and a judge that knew which program used the assets and did not run the code. Some assets of this run are older than the current ones of the repository (section 2.4).</p>
 </section>
 
 </main>
